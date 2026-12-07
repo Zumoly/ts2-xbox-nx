@@ -1116,5 +1116,297 @@
   "start": "0x000DDE24",
   "observed": true,
   "note": "12-07: case / shared tail of the frameless switch at 0xDDD40 (table 0xDDE88); lifted jmp [table] becomes a tail call here"
+ },
+ {
+  "start": "0x00026FB0",
+  "note": "12-07 HW run 3: after ret + nop padding (0x90) inside a detected function"
+ },
+ {
+  "start": "0x00028640",
+  "note": "12-07 HW run 3: after ret + nop padding (0x90) inside a detected function"
+ },
+ {
+  "start": "0x0002FB40",
+  "note": "12-07 HW run 3: after ret + nop padding (0x90) inside a detected function"
+ },
+ {
+  "start": "0x00030040",
+  "note": "12-07 HW run 3: after ret + nop padding (0x90) inside a detected function"
+ },
+ {
+  "start": "0x0003BE80",
+  "note": "12-07 HW run 3: after ret + nop padding (0x90) inside a detected function"
+ },
+ {
+  "start": "0x00072F20",
+  "note": "12-07 HW run 3: after ret + nop padding (0x90) inside a detected function"
+ },
+ {
+  "start": "0x00076130",
+  "note": "12-07 HW run 3: after ret + nop padding (0x90) inside a detected function"
+ },
+ {
+  "start": "0x00077280",
+  "note": "12-07 HW run 3: after ret + nop padding (0x90) inside a detected function"
+ },
+ {
+  "start": "0x000776D0",
+  "note": "12-07 HW run 3: after ret + nop padding (0x90) inside a detected function"
+ },
+ {
+  "start": "0x0008BFE0",
+  "note": "12-07 HW run 3: after ret + nop padding (0x90) inside a detected function"
+ },
+ {
+  "start": "0x0008D3D0",
+  "note": "12-07 HW run 3: after ret + nop padding (0x90) inside a detected function"
+ },
+ {
+  "start": "0x00091D90",
+  "note": "12-07 HW run 3: after ret + nop padding (0x90) inside a detected function"
+ },
+ {
+  "start": "0x00091EC0",
+  "note": "12-07 HW run 3: after ret + nop padding (0x90) inside a detected function"
+ },
+ {
+  "start": "0x00092070",
+  "note": "12-07 HW run 3: after ret + nop padding (0x90) inside a detected function"
+ },
+ {
+  "start": "0x00095D50",
+  "note": "12-07 HW run 3: after ret + nop padding (0x90) inside a detected function"
+ },
+ {
+  "start": "0x00096780",
+  "note": "12-07 HW run 3: after ret + nop padding (0x90) inside a detected function"
+ },
+ {
+  "start": "0x00096BA0",
+  "note": "12-07 HW run 3: after ret + nop padding (0x90) inside a detected function"
+ },
+ {
+  "start": "0x00097260",
+  "note": "12-07 HW run 3: after ret + nop padding (0x90) inside a detected function"
+ },
+ {
+  "start": "0x00097EF0",
+  "note": "12-07 HW run 3: after ret + nop padding (0x90) inside a detected function"
+ },
+ {
+  "start": "0x00098500",
+  "note": "12-07 HW run 3: after ret + nop padding (0x90) inside a detected function"
+ },
+ {
+  "start": "0x00098730",
+  "note": "12-07 HW run 3: after ret + nop padding (0x90) inside a detected function"
+ },
+ {
+  "start": "0x00098A20",
+  "note": "12-07 HW run 3: after ret + nop padding (0x90) inside a detected function"
+ },
+ {
+  "start": "0x00098B50",
+  "note": "12-07 HW run 3: after ret + nop padding (0x90) inside a detected function"
+ },
+ {
+  "start": "0x00098D50",
+  "note": "12-07 HW run 3: after ret + nop padding (0x90) inside a detected function"
+ },
+ {
+  "start": "0x00098E90",
+  "note": "12-07 HW run 3: after ret + nop padding (0x90) inside a detected function"
+ },
+ {
+  "start": "0x000998B0",
+  "note": "12-07 HW run 3: after ret + nop padding (0x90) inside a detected function"
+ },
+ {
+  "start": "0x0009D880",
+  "note": "12-07 HW run 3: after ret + nop padding (0x90) inside a detected function"
+ },
+ {
+  "start": "0x0009D9B0",
+  "note": "12-07 HW run 3: after ret + nop padding (0x90) inside a detected function"
+ },
+ {
+  "start": "0x0009DE90",
+  "note": "12-07 HW run 3: after ret + nop padding (0x90) inside a detected function"
+ },
+ {
+  "start": "0x0009EF40",
+  "note": "12-07 HW run 3: after ret + nop padding (0x90) inside a detected function"
+ },
+ {
+  "start": "0x000A2D10",
+  "note": "12-07 HW run 3: after ret + nop padding (0x90) inside a detected function"
+ },
+ {
+  "start": "0x000D4020",
+  "note": "12-07 HW run 3: after ret + nop padding (0x90) inside a detected function"
+ },
+ {
+  "start": "0x000D4C50",
+  "note": "12-07 HW run 3: after ret + nop padding (0x90) inside a detected function"
+ },
+ {
+  "start": "0x000D4E90",
+  "note": "12-07 HW run 3: after ret + nop padding (0x90) inside a detected function"
+ },
+ {
+  "start": "0x000D5250",
+  "note": "12-07 HW run 3: after ret + nop padding (0x90) inside a detected function"
+ },
+ {
+  "start": "0x000D5370",
+  "note": "12-07 HW run 3: after ret + nop padding (0x90) inside a detected function"
+ },
+ {
+  "start": "0x000D5B40",
+  "note": "12-07 HW run 3: after ret + nop padding (0x90) inside a detected function"
+ },
+ {
+  "start": "0x000D6130",
+  "note": "12-07 HW run 3: after ret + nop padding (0x90) inside a detected function"
+ },
+ {
+  "start": "0x000D6840",
+  "note": "12-07 HW run 3: after ret + nop padding (0x90) inside a detected function"
+ },
+ {
+  "start": "0x000D76B0",
+  "note": "12-07 HW run 3: after ret + nop padding (0x90) inside a detected function"
+ },
+ {
+  "start": "0x000D8DC0",
+  "note": "12-07 HW run 3: after ret + nop padding (0x90) inside a detected function"
+ },
+ {
+  "start": "0x000D9030",
+  "note": "12-07 HW run 3: after ret + nop padding (0x90) inside a detected function"
+ },
+ {
+  "start": "0x000FBC90",
+  "note": "12-07 HW run 3: after ret + nop padding (0x90) inside a detected function"
+ },
+ {
+  "start": "0x000FC430",
+  "note": "12-07 HW run 3: after ret + nop padding (0x90) inside a detected function"
+ },
+ {
+  "start": "0x000FE4C0",
+  "note": "12-07 HW run 3: after ret + nop padding (0x90) inside a detected function"
+ },
+ {
+  "start": "0x000FE510",
+  "note": "12-07 HW run 3: after ret + nop padding (0x90) inside a detected function"
+ },
+ {
+  "start": "0x0011B8C0",
+  "note": "12-07 HW run 3: after ret + nop padding (0x90) inside a detected function"
+ },
+ {
+  "start": "0x0011CD90",
+  "note": "12-07 HW run 3: after ret + nop padding (0x90) inside a detected function"
+ },
+ {
+  "start": "0x0011D080",
+  "note": "12-07 HW run 3: after ret + nop padding (0x90) inside a detected function"
+ },
+ {
+  "start": "0x00169640",
+  "note": "12-07 HW run 3: after ret + nop padding (0x90) inside a detected function"
+ },
+ {
+  "start": "0x001706D0",
+  "note": "12-07 HW run 3: after ret + nop padding (0x90) inside a detected function"
+ },
+ {
+  "start": "0x00172740",
+  "note": "12-07 HW run 3: after ret + nop padding (0x90) inside a detected function"
+ },
+ {
+  "start": "0x00176AB0",
+  "note": "12-07 HW run 3: after ret + nop padding (0x90) inside a detected function"
+ },
+ {
+  "start": "0x00178410",
+  "note": "12-07 HW run 3: after ret + nop padding (0x90) inside a detected function"
+ },
+ {
+  "start": "0x001799F0",
+  "note": "12-07 HW run 3: after ret + nop padding (0x90) inside a detected function"
+ },
+ {
+  "start": "0x0017BED0",
+  "note": "12-07 HW run 3: after ret + nop padding (0x90) inside a detected function"
+ },
+ {
+  "start": "0x00182250",
+  "note": "12-07 HW run 3: after ret + nop padding (0x90) inside a detected function"
+ },
+ {
+  "start": "0x00182A70",
+  "note": "12-07 HW run 3: after ret + nop padding (0x90) inside a detected function"
+ },
+ {
+  "start": "0x00186470",
+  "note": "12-07 HW run 3: after ret + nop padding (0x90) inside a detected function"
+ },
+ {
+  "start": "0x0018AE10",
+  "note": "12-07 HW run 3: after ret + nop padding (0x90) inside a detected function"
+ },
+ {
+  "start": "0x0018AF40",
+  "note": "12-07 HW run 3: after ret + nop padding (0x90) inside a detected function"
+ },
+ {
+  "start": "0x0018B060",
+  "note": "12-07 HW run 3: after ret + nop padding (0x90) inside a detected function"
+ },
+ {
+  "start": "0x0018B220",
+  "note": "12-07 HW run 3: after ret + nop padding (0x90) inside a detected function"
+ },
+ {
+  "start": "0x0018B480",
+  "note": "12-07 HW run 3: after ret + nop padding (0x90) inside a detected function"
+ },
+ {
+  "start": "0x0018CB60",
+  "note": "12-07 HW run 3: after ret + nop padding (0x90) inside a detected function"
+ },
+ {
+  "start": "0x0018E570",
+  "note": "12-07 HW run 3: after ret + nop padding (0x90) inside a detected function"
+ },
+ {
+  "start": "0x0018E6A0",
+  "note": "12-07 HW run 3: after ret + nop padding (0x90) inside a detected function"
+ },
+ {
+  "start": "0x0018EC30",
+  "note": "12-07 HW run 3: after ret + nop padding (0x90) inside a detected function"
+ },
+ {
+  "start": "0x001C3570",
+  "note": "12-07 HW run 3: after ret + nop padding (0x90) inside a detected function"
+ },
+ {
+  "start": "0x001C3B10",
+  "note": "12-07 HW run 3: after ret + nop padding (0x90) inside a detected function"
+ },
+ {
+  "start": "0x001C3DA0",
+  "note": "12-07 HW run 3: after ret + nop padding (0x90) inside a detected function"
+ },
+ {
+  "start": "0x001C3F10",
+  "note": "12-07 HW run 3: after ret + nop padding (0x90) inside a detected function"
+ },
+ {
+  "start": "0x001C5930",
+  "note": "12-07 HW run 3: after ret + nop padding (0x90) inside a detected function"
  }
 ]
