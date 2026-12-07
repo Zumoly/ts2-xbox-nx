@@ -163,10 +163,6 @@
   "note": "auto (find_after_tables.py): code right after a ptr table at 0x001D356C in sub_001D3420"
  },
  {
-  "start": "0x001D360C",
-  "note": "auto (find_after_tables.py): code right after a ptr table at 0x001D360C in sub_001D3420"
- },
- {
   "start": "0x001D36BC",
   "note": "auto (find_after_tables.py): code right after a ptr table at 0x001D36B8 in sub_001D3420"
  },
@@ -185,10 +181,6 @@
  {
   "start": "0x001D3DEC",
   "note": "auto (find_after_tables.py): code right after a ptr table at 0x001D3DDC in sub_001D3C90"
- },
- {
-  "start": "0x001D3E7C",
-  "note": "auto (find_after_tables.py): code right after a ptr table at 0x001D3E7C in sub_001D3C90"
  },
  {
   "start": "0x00025E40",
@@ -225,10 +217,6 @@
  {
   "start": "0x00054B20",
   "note": "auto (gap_seeds): from 0x00176460 0x0018A4A0 0x00194A20"
- },
- {
-  "start": "0x00054BC0",
-  "note": "auto (gap_seeds): from 0x000CD15C"
  },
  {
   "start": "0x00054FD0",
@@ -1047,22 +1035,6 @@
   "note": "auto (imm_seeds): from 0x001E3CE1"
  },
  {
-  "start": "0x001E81F0",
-  "note": "auto (imm_seeds): from 0x001DE7B1 0x001DE7D0 0x001DE7E3 0x001DE7F9"
- },
- {
-  "start": "0x001E8230",
-  "note": "auto (imm_seeds): from 0x001DE7BB"
- },
- {
-  "start": "0x001E8320",
-  "note": "auto (imm_seeds): from 0x001DE8C3"
- },
- {
-  "start": "0x001E86F0",
-  "note": "auto (imm_seeds): from 0x001E1B86"
- },
- {
   "start": "0x001E91D0",
   "note": "auto (imm_seeds): from 0x001E357F"
  },
@@ -1077,10 +1049,6 @@
  {
   "start": "0x001FBE70",
   "note": "auto (imm_seeds): from 0x001EDDE5"
- },
- {
-  "start": "0x001FBE90",
-  "note": "auto (imm_seeds): from 0x001EDF6B"
  },
  {
   "start": "0x001FBED0",
@@ -1103,59 +1071,50 @@
   "note": "auto (imm_seeds): from 0x001F655F"
  },
  {
-  "start": "0x001FC560",
-  "note": "auto (imm_seeds): from 0x001F3A53"
- },
- {
   "start": "0x001FCF60",
   "note": "auto (imm_seeds): from 0x001F5878"
- },
- {
-  "start": "0x002092A0",
-  "note": "auto (imm_seeds): from 0x00201A01 0x00201FDA"
- },
- {
-  "start": "0x0020A6C0",
-  "note": "auto (imm_seeds): from 0x00200247"
- },
- {
-  "start": "0x0020A820",
-  "note": "auto (imm_seeds): from 0x00203E5C"
  },
  {
   "start": "0x0020A840",
   "note": "auto (imm_seeds): from 0x00207152"
  },
  {
-  "start": "0x0020A960",
-  "note": "auto (imm_seeds): from 0x00206BFD"
- },
- {
-  "start": "0x0020A980",
-  "note": "auto (imm_seeds): from 0x001FEBD5 0x001FEC92 0x001FED80 0x001FEDB8"
- },
- {
-  "start": "0x0020A9A0",
-  "note": "auto (imm_seeds): from 0x00202146 0x00202146"
- },
- {
-  "start": "0x00214450",
-  "note": "auto (imm_seeds): from 0x0020D11D"
- },
- {
-  "start": "0x002144B0",
-  "note": "auto (imm_seeds): from 0x0020F4D8"
- },
- {
-  "start": "0x002145B0",
-  "note": "auto (imm_seeds): from 0x002149F0 0x002154B0 0x002154E2"
- },
- {
-  "start": "0x002146D0",
-  "note": "auto (imm_seeds): from 0x0021489E"
- },
- {
   "start": "0x002147A4",
   "note": "HW run 1 ICALL miss: XPP push ebp after data (USB init); skipping it misaligned the stack -> DSOUND crash"
+ },
+ {
+  "start": "0x000DDD40",
+  "observed": true,
+  "note": "12-07 Linux harness ICALL miss 0xDDDA4: switch function after 0xDDAF0's table (0xDDD28); its cases were lost"
+ },
+ {
+  "start": "0x000DDD54",
+  "observed": true,
+  "note": "12-07: case / shared tail of the frameless switch at 0xDDD40 (table 0xDDE88); lifted jmp [table] becomes a tail call here"
+ },
+ {
+  "start": "0x000DDD6D",
+  "observed": true,
+  "note": "12-07: case / shared tail of the frameless switch at 0xDDD40 (table 0xDDE88); lifted jmp [table] becomes a tail call here"
+ },
+ {
+  "start": "0x000DDD90",
+  "observed": true,
+  "note": "12-07: case / shared tail of the frameless switch at 0xDDD40 (table 0xDDE88); lifted jmp [table] becomes a tail call here"
+ },
+ {
+  "start": "0x000DDDA4",
+  "observed": true,
+  "note": "12-07: case / shared tail of the frameless switch at 0xDDD40 (table 0xDDE88); lifted jmp [table] becomes a tail call here"
+ },
+ {
+  "start": "0x000DDDB0",
+  "observed": true,
+  "note": "12-07: case / shared tail of the frameless switch at 0xDDD40 (table 0xDDE88); lifted jmp [table] becomes a tail call here"
+ },
+ {
+  "start": "0x000DDE24",
+  "observed": true,
+  "note": "12-07: case / shared tail of the frameless switch at 0xDDD40 (table 0xDDE88); lifted jmp [table] becomes a tail call here"
  }
 ]
