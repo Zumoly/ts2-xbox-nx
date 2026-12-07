@@ -317,5 +317,71 @@
   ],
   "ignore_detection_method": true,
   "note": "auto (find_splits.py): stub inside reached by a jump from a later weak fragment"
+ },
+ {
+  "start": "0x0002F470",
+  "end": "0x000304E0",
+  "coalesce_starts": [
+   "0x00030001",
+   "0x00030009",
+   "0x00030014",
+   "0x00030020"
+  ],
+  "ignore_detection_method": true,
+  "note": "12-07 HW run 2 / Linux ABI check: caller-less fragment split a function mid-body (fall-through, often at a 64 KB boundary)"
+ },
+ {
+  "start": "0x0009FD60",
+  "end": "0x000A04B2",
+  "coalesce_starts": [
+   "0x000A0000",
+   "0x000A000A"
+  ],
+  "ignore_detection_method": true,
+  "note": "12-07 HW run 2 / Linux ABI check: caller-less fragment split a function mid-body (fall-through, often at a 64 KB boundary)"
+ },
+ {
+  "start": "0x000FFFA0",
+  "end": "0x0010003B",
+  "coalesce_starts": [
+   "0x00100000",
+   "0x0010000C",
+   "0x0010000F",
+   "0x00100014"
+  ],
+  "ignore_detection_method": true,
+  "note": "12-07 HW run 2 / Linux ABI check: caller-less fragment split a function mid-body (fall-through, often at a 64 KB boundary)"
+ },
+ {
+  "start": "0x0017FB50",
+  "end": "0x00180154",
+  "coalesce_starts": [
+   "0x00180000",
+   "0x00180034",
+   "0x00180038",
+   "0x0018003B",
+   "0x00180040",
+   "0x00180041"
+  ],
+  "ignore_detection_method": true,
+  "note": "12-07 HW run 2 / Linux ABI check: caller-less fragment split a function mid-body (fall-through, often at a 64 KB boundary)"
+ },
+ {
+  "start": "0x0020843C",
+  "end": "0x0020851D",
+  "coalesce_starts": [
+   "0x0020848A"
+  ],
+  "ignore_detection_method": true,
+  "note": "12-07 HW run 2 / Linux ABI check: caller-less fragment split a function mid-body (fall-through, often at a 64 KB boundary)"
+ },
+ {
+  "start": "0x002166A8",
+  "end": "0x002167CC",
+  "coalesce_starts": [
+   "0x00216769"
+  ],
+  "ignore_detection_method": true,
+  "note": "12-07 Linux ABI check: bogus call target 0x216787 cut this function"
  }
 ]
