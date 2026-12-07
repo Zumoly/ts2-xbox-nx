@@ -52,9 +52,10 @@
   "note": "auto (find_splits.py): stub inside reached by a jump from a later weak fragment"
  },
  {
-  "start": "0x00040200",
+  "start": "0x000400E0",
   "end": "0x0004042E",
   "coalesce_starts": [
+   "0x00040200",
    "0x00040260",
    "0x00040268",
    "0x00040288",
@@ -70,7 +71,7 @@
    "0x000403FE"
   ],
   "ignore_detection_method": true,
-  "note": "auto (find_splits.py): stub inside reached by a jump from a later weak fragment"
+  "note": "auto (find_splits.py): stub inside reached by a jump from a later weak fragment -- 12-07 run 4: real start 0x400E0"
  },
  {
   "start": "0x00040680",
@@ -157,14 +158,13 @@
  },
  {
   "start": "0x000A1EE0",
-  "end": "0x000A2852",
+  "end": "0x000A22EC",
   "coalesce_starts": [
    "0x000A202E",
    "0x000A2120",
    "0x000A2121",
    "0x000A216C",
-   "0x000A2174",
-   "0x000A2310"
+   "0x000A2174"
   ],
   "ignore_detection_method": true,
   "note": "auto (find_splits.py): stub inside reached by a jump from a later weak fragment"
@@ -183,15 +183,6 @@
   "end": "0x000A67AA",
   "coalesce_starts": [
    "0x000A612E",
-   "0x000A6425"
-  ],
-  "ignore_detection_method": true,
-  "note": "auto (find_splits.py): stub inside reached by a jump from a later weak fragment"
- },
- {
-  "start": "0x000A612E",
-  "end": "0x000A67AA",
-  "coalesce_starts": [
    "0x000A6425"
   ],
   "ignore_detection_method": true,
@@ -273,7 +264,7 @@
  },
  {
   "start": "0x001EFF2C",
-  "end": "0x001F0ACA",
+  "end": "0x001F0A66",
   "coalesce_starts": [
    "0x001F0014",
    "0x001F001F",
@@ -320,7 +311,7 @@
  },
  {
   "start": "0x0002FB40",
-  "end": "0x00030040",
+  "end": "0x00030033",
   "coalesce_starts": [
    "0x00030001",
    "0x00030009",
@@ -342,12 +333,30 @@
  },
  {
   "start": "0x000FFFA0",
-  "end": "0x0010003B",
+  "end": "0x001000F5",
   "coalesce_starts": [
    "0x00100000",
    "0x0010000C",
    "0x0010000F",
-   "0x00100014"
+   "0x00100014",
+   "0x00100042",
+   "0x00100044",
+   "0x00100046",
+   "0x0010004B",
+   "0x0010004D",
+   "0x0010004F",
+   "0x00100054",
+   "0x00100056",
+   "0x00100058",
+   "0x00100080",
+   "0x001000C2",
+   "0x001000C4",
+   "0x001000C9",
+   "0x001000CA",
+   "0x001000CD",
+   "0x001000D2",
+   "0x001000D4",
+   "0x001000DE"
   ],
   "ignore_detection_method": true,
   "note": "12-07 HW run 2 / Linux ABI check: caller-less fragment split a function mid-body (fall-through, often at a 64 KB boundary)"
@@ -383,5 +392,41 @@
   ],
   "ignore_detection_method": true,
   "note": "12-07 Linux ABI check: bogus call target 0x216787 cut this function"
+ },
+ {
+  "start": "0x0002A9B0",
+  "end": "0x0002B6A6",
+  "coalesce_starts": [
+   "0x0002AAAA"
+  ],
+  "ignore_detection_method": true,
+  "note": "12-07 run 4: branches from the owner into a fragment (unresolved stub in lift H)"
+ },
+ {
+  "start": "0x000309E0",
+  "end": "0x00030A58",
+  "coalesce_starts": [
+   "0x00030A3C"
+  ],
+  "ignore_detection_method": true,
+  "note": "12-07 run 4: branches from the owner into a fragment (unresolved stub in lift H)"
+ },
+ {
+  "start": "0x0011D340",
+  "end": "0x0011E330",
+  "coalesce_starts": [
+   "0x0011DD04"
+  ],
+  "ignore_detection_method": true,
+  "note": "12-07 run 4: branches from the owner into a fragment (unresolved stub in lift H)"
+ },
+ {
+  "start": "0x000A2960",
+  "end": "0x000A2CA9",
+  "coalesce_starts": [
+   "0x000A2C73"
+  ],
+  "ignore_detection_method": true,
+  "note": "12-07 run 4: branches from the owner into a fragment (unresolved stub in lift H)"
  }
 ]
