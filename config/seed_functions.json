@@ -1153,5 +1153,9 @@
  {
   "start": "0x002146D0",
   "note": "auto (imm_seeds): from 0x0021489E"
+ },
+ {
+  "start": "0x002147A4",
+  "note": "HW run 1 ICALL miss: XPP push ebp after data (USB init); skipping it misaligned the stack -> DSOUND crash"
  }
 ]
