@@ -319,8 +319,8 @@
   "note": "auto (find_splits.py): stub inside reached by a jump from a later weak fragment"
  },
  {
-  "start": "0x0002F470",
-  "end": "0x000304E0",
+  "start": "0x0002FB40",
+  "end": "0x00030040",
   "coalesce_starts": [
    "0x00030001",
    "0x00030009",
@@ -328,7 +328,7 @@
    "0x00030020"
   ],
   "ignore_detection_method": true,
-  "note": "12-07 HW run 2 / Linux ABI check: caller-less fragment split a function mid-body (fall-through, often at a 64 KB boundary)"
+  "note": "12-07 HW run 2 / Linux ABI check: caller-less fragment split a function mid-body (fall-through, often at a 64 KB boundary) -- 12-07 run 3: really 0x2FB40..0x30040 (0x2F470 and 0x30040 are separate, nop padded)"
  },
  {
   "start": "0x0009FD60",

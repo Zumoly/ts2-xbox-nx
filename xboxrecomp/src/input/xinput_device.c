@@ -584,6 +584,41 @@ static void rumble_test_tick(void)
 }
 #endif
 
+#if !defined(__SWITCH__)
+/* Harness: RECOMP_PAD_SCRIPT="5000:A,8000:S,9000:D" presses a button for
+ * 200 ms at each time (ms since the first poll). A B X Y = analog 0..3,
+ * S start, K back, U D L R = d-pad. */
+static void pad_script_apply(XBOX_INPUT_STATE *s)
+{
+    static const char *e; static int init; static Uint32 t0;
+    const char *p; Uint32 now;
+    if (!init) { init = 1; e = getenv("RECOMP_PAD_SCRIPT"); t0 = SDL_GetTicks(); }
+    if (!e) return;
+    now = SDL_GetTicks() - t0;
+    for (p = e; *p; ) {
+        unsigned long t = strtoul(p, (char **)&p, 10);
+        char b = (*p == ':') ? p[1] : 0;
+        if (b && now >= t && now < t + 200) {
+            switch (b) {
+            case 'A': s->Gamepad.bAnalogButtons[0] = 255; break;
+            case 'B': s->Gamepad.bAnalogButtons[1] = 255; break;
+            case 'X': s->Gamepad.bAnalogButtons[2] = 255; break;
+            case 'Y': s->Gamepad.bAnalogButtons[3] = 255; break;
+            case 'S': s->Gamepad.wButtons |= XBOX_GAMEPAD_START; break;
+            case 'K': s->Gamepad.wButtons |= XBOX_GAMEPAD_BACK; break;
+            case 'U': s->Gamepad.wButtons |= XBOX_GAMEPAD_DPAD_UP; break;
+            case 'D': s->Gamepad.wButtons |= XBOX_GAMEPAD_DPAD_DOWN; break;
+            case 'L': s->Gamepad.wButtons |= XBOX_GAMEPAD_DPAD_LEFT; break;
+            case 'R': s->Gamepad.wButtons |= XBOX_GAMEPAD_DPAD_RIGHT; break;
+            }
+            fprintf(stderr, "  [pad script] %lu ms: %c\n", t, b);
+        }
+        while (*p && *p != ',') p++;
+        if (*p == ',') p++;
+    }
+}
+#endif
+
 DWORD xbox_InputGetState(DWORD dwPort, XBOX_INPUT_STATE *pState)
 {
     if (dwPort >= XBOX_MAX_CONTROLLERS || !pState)
@@ -639,6 +674,7 @@ DWORD xbox_InputGetState(DWORD dwPort, XBOX_INPUT_STATE *pState)
             if (ks)
                 xbox_keys_apply(ks, n, pState);
             touch_apply(pState);
+            pad_script_apply(pState);
             g_controller_connected[0] = TRUE;
             pState->dwPacketNumber = ++g_packet[0];
             return ERROR_SUCCESS;
