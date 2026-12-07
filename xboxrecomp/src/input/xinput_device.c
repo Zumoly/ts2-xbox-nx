@@ -587,7 +587,8 @@ static void rumble_test_tick(void)
 #if !defined(__SWITCH__)
 /* Harness: RECOMP_PAD_SCRIPT="5000:A,8000:S,9000:D" presses a button for
  * 200 ms at each time (ms since the first poll). A B X Y = analog 0..3,
- * S start, K back, U D L R = d-pad. */
+ * S start, K back, U D L R = d-pad; 1 s holds: j l i k right stick
+ * left/right/up/down, a d w s left stick, t right trigger. */
 static void pad_script_apply(XBOX_INPUT_STATE *s)
 {
     static const char *e; static int init; static Uint32 t0;
@@ -598,7 +599,8 @@ static void pad_script_apply(XBOX_INPUT_STATE *s)
     for (p = e; *p; ) {
         unsigned long t = strtoul(p, (char **)&p, 10);
         char b = (*p == ':') ? p[1] : 0;
-        if (b && now >= t && now < t + 200) {
+        Uint32 hold = (b >= 'a' && b <= 'z') ? 1000 : 200;
+        if (b && now >= t && now < t + hold) {
             switch (b) {
             case 'A': s->Gamepad.bAnalogButtons[0] = 255; break;
             case 'B': s->Gamepad.bAnalogButtons[1] = 255; break;
@@ -610,6 +612,15 @@ static void pad_script_apply(XBOX_INPUT_STATE *s)
             case 'D': s->Gamepad.wButtons |= XBOX_GAMEPAD_DPAD_DOWN; break;
             case 'L': s->Gamepad.wButtons |= XBOX_GAMEPAD_DPAD_LEFT; break;
             case 'R': s->Gamepad.wButtons |= XBOX_GAMEPAD_DPAD_RIGHT; break;
+            case 'j': s->Gamepad.sThumbRX = -32767; break;   /* right stick, 1 s */
+            case 'l': s->Gamepad.sThumbRX = 32767; break;
+            case 'i': s->Gamepad.sThumbRY = 32767; break;
+            case 'k': s->Gamepad.sThumbRY = -32767; break;
+            case 'a': s->Gamepad.sThumbLX = -32767; break;   /* left stick */
+            case 'd': s->Gamepad.sThumbLX = 32767; break;
+            case 'w': s->Gamepad.sThumbLY = 32767; break;
+            case 's': s->Gamepad.sThumbLY = -32767; break;
+            case 't': s->Gamepad.bAnalogButtons[7] = 255; break; /* RT */
             }
             fprintf(stderr, "  [pad script] %lu ms: %c\n", t, b);
         }

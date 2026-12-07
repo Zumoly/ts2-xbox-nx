@@ -1408,5 +1408,133 @@
  {
   "start": "0x001C5930",
   "note": "12-07 HW run 3: after ret + nop padding (0x90) inside a detected function"
+ },
+ {
+  "start": "0x00019890",
+  "note": "12-07 run 4: after ret/jmp + nop padding (gap) or tail-jump target, unresolved in lift H"
+ },
+ {
+  "start": "0x00038900",
+  "note": "12-07 run 4: after ret/jmp + nop padding (gap) or tail-jump target, unresolved in lift H"
+ },
+ {
+  "start": "0x0008C430",
+  "note": "12-07 run 4: after ret/jmp + nop padding (gap) or tail-jump target, unresolved in lift H"
+ },
+ {
+  "start": "0x000925D0",
+  "note": "12-07 run 4: after ret/jmp + nop padding (gap) or tail-jump target, unresolved in lift H"
+ },
+ {
+  "start": "0x00092F10",
+  "note": "12-07 run 4: after ret/jmp + nop padding (gap) or tail-jump target, unresolved in lift H"
+ },
+ {
+  "start": "0x00094190",
+  "note": "12-07 run 4: after ret/jmp + nop padding (gap) or tail-jump target, unresolved in lift H"
+ },
+ {
+  "start": "0x00097620",
+  "note": "12-07 run 4: after ret/jmp + nop padding (gap) or tail-jump target, unresolved in lift H"
+ },
+ {
+  "start": "0x000988F0",
+  "note": "12-07 run 4: after ret/jmp + nop padding (gap) or tail-jump target, unresolved in lift H"
+ },
+ {
+  "start": "0x0009C2B0",
+  "note": "12-07 run 4: after ret/jmp + nop padding (gap) or tail-jump target, unresolved in lift H"
+ },
+ {
+  "start": "0x0009CB50",
+  "note": "12-07 run 4: after ret/jmp + nop padding (gap) or tail-jump target, unresolved in lift H"
+ },
+ {
+  "start": "0x000D6E90",
+  "note": "12-07 run 4: after ret/jmp + nop padding (gap) or tail-jump target, unresolved in lift H"
+ },
+ {
+  "start": "0x000D74E0",
+  "note": "12-07 run 4: after ret/jmp + nop padding (gap) or tail-jump target, unresolved in lift H"
+ },
+ {
+  "start": "0x000FE420",
+  "note": "12-07 run 4: after ret/jmp + nop padding (gap) or tail-jump target, unresolved in lift H"
+ },
+ {
+  "start": "0x001080B0",
+  "note": "12-07 run 4: after ret/jmp + nop padding (gap) or tail-jump target, unresolved in lift H"
+ },
+ {
+  "start": "0x0011E3A0",
+  "note": "12-07 run 4: after ret/jmp + nop padding (gap) or tail-jump target, unresolved in lift H"
+ },
+ {
+  "start": "0x00123C20",
+  "note": "12-07 run 4: after ret/jmp + nop padding (gap) or tail-jump target, unresolved in lift H"
+ },
+ {
+  "start": "0x00127050",
+  "note": "12-07 run 4: after ret/jmp + nop padding (gap) or tail-jump target, unresolved in lift H"
+ },
+ {
+  "start": "0x0014A4E0",
+  "note": "12-07 run 4: after ret/jmp + nop padding (gap) or tail-jump target, unresolved in lift H"
+ },
+ {
+  "start": "0x0016C960",
+  "note": "12-07 run 4: after ret/jmp + nop padding (gap) or tail-jump target, unresolved in lift H"
+ },
+ {
+  "start": "0x0017ED10",
+  "note": "12-07 run 4: after ret/jmp + nop padding (gap) or tail-jump target, unresolved in lift H"
+ },
+ {
+  "start": "0x001840B0",
+  "note": "12-07 run 4: after ret/jmp + nop padding (gap) or tail-jump target, unresolved in lift H"
+ },
+ {
+  "start": "0x00184770",
+  "note": "12-07 run 4: after ret/jmp + nop padding (gap) or tail-jump target, unresolved in lift H"
+ },
+ {
+  "start": "0x00185AB0",
+  "note": "12-07 run 4: after ret/jmp + nop padding (gap) or tail-jump target, unresolved in lift H"
+ },
+ {
+  "start": "0x00189670",
+  "note": "12-07 run 4: after ret/jmp + nop padding (gap) or tail-jump target, unresolved in lift H"
+ },
+ {
+  "start": "0x00197EF0",
+  "note": "12-07 run 4: after ret/jmp + nop padding (gap) or tail-jump target, unresolved in lift H"
+ },
+ {
+  "start": "0x001987B0",
+  "note": "12-07 run 4: after ret/jmp + nop padding (gap) or tail-jump target, unresolved in lift H"
+ },
+ {
+  "start": "0x001990E0",
+  "note": "12-07 run 4: after ret/jmp + nop padding (gap) or tail-jump target, unresolved in lift H"
+ },
+ {
+  "start": "0x0019B550",
+  "note": "12-07 run 4: after ret/jmp + nop padding (gap) or tail-jump target, unresolved in lift H"
+ },
+ {
+  "start": "0x0019CA50",
+  "note": "12-07 run 4: after ret/jmp + nop padding (gap) or tail-jump target, unresolved in lift H"
+ },
+ {
+  "start": "0x001C5EA0",
+  "note": "12-07 run 4: after ret/jmp + nop padding (gap) or tail-jump target, unresolved in lift H"
+ },
+ {
+  "start": "0x00053DF0",
+  "note": "12-07 run 4: after ret/jmp + nop padding (gap) or tail-jump target, unresolved in lift H"
+ },
+ {
+  "start": "0x000FF060",
+  "note": "12-07 run 4: after ret/jmp + nop padding (gap) or tail-jump target, unresolved in lift H"
  }
 ]
