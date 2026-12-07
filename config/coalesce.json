@@ -1,1 +1,321 @@
-[]
+[
+ {
+  "start": "0x0001FE80",
+  "end": "0x00020159",
+  "coalesce_starts": [
+   "0x00020000",
+   "0x00020003",
+   "0x00020010",
+   "0x00020018",
+   "0x0002001C",
+   "0x00020020",
+   "0x00020024",
+   "0x00020028",
+   "0x0002002C",
+   "0x0002003C",
+   "0x00020040",
+   "0x0002004C",
+   "0x0002005C",
+   "0x0002005D",
+   "0x00020074",
+   "0x0002007C",
+   "0x00020080",
+   "0x00020086",
+   "0x00020091",
+   "0x000200A1",
+   "0x000200A3",
+   "0x000200A5",
+   "0x000200A7",
+   "0x000200AA",
+   "0x000200AC",
+   "0x000200AE",
+   "0x000200B0",
+   "0x000200B2",
+   "0x000200B6",
+   "0x000200B8",
+   "0x000200BE",
+   "0x000200D7",
+   "0x00020100"
+  ],
+  "ignore_detection_method": true,
+  "note": "auto (find_splits.py): stub inside reached by a jump from a later weak fragment"
+ },
+ {
+  "start": "0x00020370",
+  "end": "0x00020627",
+  "coalesce_starts": [
+   "0x000203E9",
+   "0x000203EC",
+   "0x000203EE"
+  ],
+  "ignore_detection_method": true,
+  "note": "auto (find_splits.py): stub inside reached by a jump from a later weak fragment"
+ },
+ {
+  "start": "0x00040200",
+  "end": "0x0004042E",
+  "coalesce_starts": [
+   "0x00040260",
+   "0x00040268",
+   "0x00040288",
+   "0x00040304",
+   "0x00040330",
+   "0x0004034C",
+   "0x00040360",
+   "0x00040364",
+   "0x00040378",
+   "0x000403EC",
+   "0x000403F0",
+   "0x000403F1",
+   "0x000403FE"
+  ],
+  "ignore_detection_method": true,
+  "note": "auto (find_splits.py): stub inside reached by a jump from a later weak fragment"
+ },
+ {
+  "start": "0x00040680",
+  "end": "0x00040EBD",
+  "coalesce_starts": [
+   "0x00040A60",
+   "0x00040A7C",
+   "0x00040A80",
+   "0x00040A84",
+   "0x00040A88",
+   "0x00040A8C",
+   "0x00040AA8",
+   "0x00040ABC",
+   "0x00040AD8",
+   "0x00040ADC"
+  ],
+  "ignore_detection_method": true,
+  "note": "auto (find_splits.py): stub inside reached by a jump from a later weak fragment"
+ },
+ {
+  "start": "0x00040EC0",
+  "end": "0x0004196C",
+  "coalesce_starts": [
+   "0x0004147C",
+   "0x000417F8"
+  ],
+  "ignore_detection_method": true,
+  "note": "auto (find_splits.py): stub inside reached by a jump from a later weak fragment"
+ },
+ {
+  "start": "0x0004FE20",
+  "end": "0x0005008E",
+  "coalesce_starts": [
+   "0x00050003",
+   "0x00050005",
+   "0x0005000A",
+   "0x00050013",
+   "0x00050018",
+   "0x00050040",
+   "0x0005005C",
+   "0x00050084"
+  ],
+  "ignore_detection_method": true,
+  "note": "auto (find_splits.py): stub inside reached by a jump from a later weak fragment"
+ },
+ {
+  "start": "0x0005FEE0",
+  "end": "0x00060372",
+  "coalesce_starts": [
+   "0x00060005",
+   "0x00060030",
+   "0x00060079",
+   "0x00060098"
+  ],
+  "ignore_detection_method": true,
+  "note": "auto (find_splits.py): stub inside reached by a jump from a later weak fragment"
+ },
+ {
+  "start": "0x0007FEB0",
+  "end": "0x000800D0",
+  "coalesce_starts": [
+   "0x00080000",
+   "0x00080002",
+   "0x00080008",
+   "0x00080063",
+   "0x00080066",
+   "0x00080068",
+   "0x0008006E",
+   "0x00080071",
+   "0x00080073",
+   "0x00080075"
+  ],
+  "ignore_detection_method": true,
+  "note": "auto (find_splits.py): stub inside reached by a jump from a later weak fragment"
+ },
+ {
+  "start": "0x00083EB0",
+  "end": "0x00084213",
+  "coalesce_starts": [
+   "0x00084000"
+  ],
+  "ignore_detection_method": true,
+  "note": "auto (find_splits.py): stub inside reached by a jump from a later weak fragment"
+ },
+ {
+  "start": "0x000A1EE0",
+  "end": "0x000A2852",
+  "coalesce_starts": [
+   "0x000A202E",
+   "0x000A2120",
+   "0x000A2121",
+   "0x000A216C",
+   "0x000A2174",
+   "0x000A2310"
+  ],
+  "ignore_detection_method": true,
+  "note": "auto (find_splits.py): stub inside reached by a jump from a later weak fragment"
+ },
+ {
+  "start": "0x000A4850",
+  "end": "0x000A4BC8",
+  "coalesce_starts": [
+   "0x000A4B4E"
+  ],
+  "ignore_detection_method": true,
+  "note": "auto (find_splits.py): stub inside reached by a jump from a later weak fragment"
+ },
+ {
+  "start": "0x000A5D60",
+  "end": "0x000A67AA",
+  "coalesce_starts": [
+   "0x000A612E",
+   "0x000A6425"
+  ],
+  "ignore_detection_method": true,
+  "note": "auto (find_splits.py): stub inside reached by a jump from a later weak fragment"
+ },
+ {
+  "start": "0x000A612E",
+  "end": "0x000A67AA",
+  "coalesce_starts": [
+   "0x000A6425"
+  ],
+  "ignore_detection_method": true,
+  "note": "auto (find_splits.py): stub inside reached by a jump from a later weak fragment"
+ },
+ {
+  "start": "0x000AFFB0",
+  "end": "0x000B031D",
+  "coalesce_starts": [
+   "0x000B000F",
+   "0x000B0017"
+  ],
+  "ignore_detection_method": true,
+  "note": "auto (find_splits.py): stub inside reached by a jump from a later weak fragment"
+ },
+ {
+  "start": "0x000BF8C0",
+  "end": "0x000C03CC",
+  "coalesce_starts": [
+   "0x000C0000",
+   "0x000C0002",
+   "0x000C0006",
+   "0x000C000C",
+   "0x000C0010",
+   "0x000C0020",
+   "0x000C0031"
+  ],
+  "ignore_detection_method": true,
+  "note": "auto (find_splits.py): stub inside reached by a jump from a later weak fragment"
+ },
+ {
+  "start": "0x00103DE0",
+  "end": "0x001040A2",
+  "coalesce_starts": [
+   "0x00104000"
+  ],
+  "ignore_detection_method": true,
+  "note": "auto (find_splits.py): stub inside reached by a jump from a later weak fragment"
+ },
+ {
+  "start": "0x0013FE80",
+  "end": "0x00140426",
+  "coalesce_starts": [
+   "0x00140013",
+   "0x00140023"
+  ],
+  "ignore_detection_method": true,
+  "note": "auto (find_splits.py): stub inside reached by a jump from a later weak fragment"
+ },
+ {
+  "start": "0x0014FC20",
+  "end": "0x00150142",
+  "coalesce_starts": [
+   "0x00150000",
+   "0x00150003",
+   "0x00150039"
+  ],
+  "ignore_detection_method": true,
+  "note": "auto (find_splits.py): stub inside reached by a jump from a later weak fragment"
+ },
+ {
+  "start": "0x001AF9B0",
+  "end": "0x001B0014",
+  "coalesce_starts": [
+   "0x001B0002"
+  ],
+  "ignore_detection_method": true,
+  "note": "auto (find_splits.py): stub inside reached by a jump from a later weak fragment"
+ },
+ {
+  "start": "0x001D7D13",
+  "end": "0x001D88AD",
+  "coalesce_starts": [
+   "0x001D8365",
+   "0x001D8369"
+  ],
+  "ignore_detection_method": true,
+  "note": "auto (find_splits.py): stub inside reached by a jump from a later weak fragment"
+ },
+ {
+  "start": "0x001EFF2C",
+  "end": "0x001F0ACA",
+  "coalesce_starts": [
+   "0x001F0014",
+   "0x001F001F",
+   "0x001F00A9"
+  ],
+  "ignore_detection_method": true,
+  "note": "auto (find_splits.py): stub inside reached by a jump from a later weak fragment"
+ },
+ {
+  "start": "0x0020442F",
+  "end": "0x002045AB",
+  "coalesce_starts": [
+   "0x0020454C"
+  ],
+  "ignore_detection_method": true,
+  "note": "auto (find_splits.py): stub inside reached by a jump from a later weak fragment"
+ },
+ {
+  "start": "0x00206135",
+  "end": "0x00206190",
+  "coalesce_starts": [
+   "0x0020614A"
+  ],
+  "ignore_detection_method": true,
+  "note": "auto (find_splits.py): stub inside reached by a jump from a later weak fragment"
+ },
+ {
+  "start": "0x00206B0E",
+  "end": "0x00206BA7",
+  "coalesce_starts": [
+   "0x00206B63"
+  ],
+  "ignore_detection_method": true,
+  "note": "auto (find_splits.py): stub inside reached by a jump from a later weak fragment"
+ },
+ {
+  "start": "0x00210F8B",
+  "end": "0x0021114D",
+  "coalesce_starts": [
+   "0x00211002"
+  ],
+  "ignore_detection_method": true,
+  "note": "auto (find_splits.py): stub inside reached by a jump from a later weak fragment"
+ }
+]
