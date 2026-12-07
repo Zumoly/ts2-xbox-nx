@@ -592,7 +592,7 @@ static void rumble_test_tick(void)
 static void pad_script_apply(XBOX_INPUT_STATE *s)
 {
     static const char *e; static int init; static Uint32 t0;
-    const char *p; Uint32 now;
+    const char *p; Uint32 now; unsigned ev = 0;
     if (!init) { init = 1; e = getenv("RECOMP_PAD_SCRIPT"); t0 = SDL_GetTicks(); }
     if (!e) return;
     now = SDL_GetTicks() - t0;
@@ -621,11 +621,24 @@ static void pad_script_apply(XBOX_INPUT_STATE *s)
             case 'w': s->Gamepad.sThumbLY = 32767; break;
             case 's': s->Gamepad.sThumbLY = -32767; break;
             case 't': s->Gamepad.bAnalogButtons[7] = 255; break; /* RT */
+            case 'M': {                 /* dump guest image + bss once */
+                static unsigned done; extern ptrdiff_t g_xbox_mem_offset;
+                if (!(done & (1u << (ev & 31)))) {
+                    char fn[64]; FILE *f;
+                    done |= 1u << (ev & 31);
+                    snprintf(fn, sizeof fn, "/w/memdump_%lu.bin", t);
+                    if ((f = fopen(fn, "wb"))) {
+                        fwrite((void *)(0x10000 + g_xbox_mem_offset), 1, 0x4000000 - 0x10000, f);
+                        fclose(f);
+                    }
+                }
+                break; }
             }
             fprintf(stderr, "  [pad script] %lu ms: %c\n", t, b);
         }
         while (*p && *p != ',') p++;
         if (*p == ',') p++;
+        ev++;
     }
 }
 #endif
