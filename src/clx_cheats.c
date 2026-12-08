@@ -460,7 +460,10 @@ int clx_cheats_hook(unsigned char *r, unsigned host)
     static int cheats = -1, probe = -1;
 
     (void)cheats; (void)probe; (void)holding; (void)pulse; (void)ly; (void)ry; (void)b; (void)edge;
-    return 0;   /* TS2: TSFP cheat list / probe / zoom tracking off (wrong addresses) */
+    /* TS2 build 07: L or R3 toggles the gyro (user's ask, 12-09). */
+    if (!clx_menu_is_open())
+        zoom_track(r);
+    return 0;   /* TS2: TSFP cheat list / probe off (wrong addresses) */
 
     if (!s_open && !clx_menu_is_open())
         zoom_track(r);

@@ -769,6 +769,8 @@ int clx_gyro_aim(float dt, int inverted, float *right, float *up);
 
 static float s_ts2_gy[2];               /* deg/s: right, up */
 static float s_ts2_k[2];
+static int s_ts2_toggle = -1;          /* 1: only while L / R3 has it on (clx_cheats.c) */
+int clx_gyro_zoomed(void);
 
 static void ts2_gyro_tick(void)
 {
@@ -787,7 +789,13 @@ static void ts2_gyro_tick(void)
         fprintf(stderr, "[gyro] into the right stick: full stick = %.0f / %.0f deg/s\n",
                 (double)s_ts2_k[0], (double)s_ts2_k[1]);
     }
-    if (dt <= 0.0f || dt > 0.25f || !clx_gyro_aim(dt, g_clx.cam_invert, &right, &up)) {
+    if (s_ts2_toggle < 0) {
+        const char *z = getenv("CLX_GYRO_ZOOM");
+        s_ts2_toggle = !(z && *z == '0');
+        fprintf(stderr, "[gyro] %s\n", s_ts2_toggle ? "L or R3 turns it on and off" : "always on (CLX_GYRO_ZOOM=0)");
+    }
+    if (dt <= 0.0f || dt > 0.25f || (s_ts2_toggle && !clx_gyro_zoomed())
+        || !clx_gyro_aim(dt, g_clx.cam_invert, &right, &up)) {
         s_ts2_gy[0] = s_ts2_gy[1] = 0.0f;
         return;
     }
