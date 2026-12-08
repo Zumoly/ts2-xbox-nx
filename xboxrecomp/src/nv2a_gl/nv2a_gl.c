@@ -46,6 +46,8 @@
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
+/* Harness: frames presented (RECOMP_PAD_FRAMES=1 times the pad script by it). */
+unsigned g_recomp_present_frames;
 
 extern ptrdiff_t xbox_GetMemoryOffset(void);
 
@@ -2483,6 +2485,7 @@ static void gl_flip(void)
     if (!ready())
         return;
     s_frame++;
+    g_recomp_present_frames++;
     {
         /* A frame over 50 ms (a hitch): say what it did -- compiling programs
          * (Mesa, at first use), uploading textures (decode + glTexImage), or

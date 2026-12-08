@@ -596,6 +596,13 @@ static void pad_script_apply(XBOX_INPUT_STATE *s)
     if (!init) { init = 1; e = getenv("RECOMP_PAD_SCRIPT"); t0 = SDL_GetTicks(); }
     if (!e) return;
     now = SDL_GetTicks() - t0;
+    {   /* RECOMP_PAD_FRAMES=1: time = frames presented x 33 ms (30 fps), so a
+         * slow run plays the same script at the same game moments. */
+        extern unsigned g_recomp_present_frames;
+        static int fr = -1;
+        if (fr < 0) fr = getenv("RECOMP_PAD_FRAMES") != NULL;
+        if (fr) now = g_recomp_present_frames * 100u / 3u;
+    }
     for (p = e; *p; ) {
         unsigned long t = strtoul(p, (char **)&p, 10);
         char b = (*p == ':') ? p[1] : 0;
@@ -629,6 +636,12 @@ static void pad_script_apply(XBOX_INPUT_STATE *s)
                     snprintf(fn, sizeof fn, "/w/memdump_%lu.bin", t);
                     if ((f = fopen(fn, "wb"))) {
                         fwrite((void *)(0x10000 + g_xbox_mem_offset), 1, 0x4000000 - 0x10000, f);
+                        fclose(f);
+                    }
+                    /* the contiguous window (0x80000000 + physical) has its own backing */
+                    snprintf(fn, sizeof fn, "/w/memdumpc_%lu.bin", t);
+                    if ((f = fopen(fn, "wb"))) {
+                        fwrite((void *)(0x80000000u + g_xbox_mem_offset), 1, 0x4000000, f);
                         fclose(f);
                     }
                 }
