@@ -823,6 +823,7 @@ void sub_000DA440(void)
  * gyro is on, state 0/2 is held at 1 (level reached) before the call.
  * CLX_GYRO_SCALE (default 1) = view degrees per pad degree, times gyro_sens. */
 extern void sub_00148EC0_gen(void);
+void clx_cheats_tick(void);
 static float s_ts2_gscale = -1.0f;
 static float s_ts2_psign;              /* pitch change for "up": measured, see below */
 
@@ -867,6 +868,7 @@ void sub_00148EC0(void)
         }
     }
     sub_00148EC0_gen();
+    clx_cheats_tick();                  /* god mode, infinite ammo (clx_cheats.c) */
 #ifndef __SWITCH__
     if (p && getenv("TS2_LOG_VIEW")) {
         static time_t t0;
@@ -878,4 +880,20 @@ void sub_00148EC0(void)
         }
     }
 #endif
+}
+
+/* God mode (clx_cheats.c): sub_00053330 applies one hit. eax = the hit:
+ * [+0] the victim character, +0x1C the damage; the victim's armour
+ * ([+0x124]+0x10) takes it first, then its health +0x19C, clamped at 0 (death).
+ * Player 1's character is [[0x4A1460]+0x1BC] (gdb watchpoint in the harness,
+ * 12-09). With god mode on, a hit on it does nothing, however big. */
+extern void sub_00053330_gen(void);
+int clx_cheat_god(void);
+
+void sub_00053330(void)
+{
+    uint32_t hit = g_eax, p;
+    if (hit && clx_cheat_god() && (p = MEM32(0x4A1460)) != 0 && MEM32(hit) == MEM32(p + 0x1BC))
+        MEMF(hit + 0x1C) = 0.0f;
+    sub_00053330_gen();
 }

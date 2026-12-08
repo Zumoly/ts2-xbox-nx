@@ -1,23 +1,23 @@
-/* Cheats list (TSFP): hold BACK (Switch: -) for half a second. A quick tap
+/* Cheats list (TS2): hold BACK (Switch: -) for half a second. A quick tap
  * of BACK still reaches the game (it is held back while the press might be a
  * hold, then sent on release). While the list is open the game gets no input:
- * up/down choose, A applies, B or BACK close it.
+ * up/down choose, A toggles, B or BACK close it.
  *
- * TSFP's data (found 12-07, statically):
- *   0x00069900(n)        profile n: 0x7C0050 + n * 0x1F54 when the slot is in
- *                        use ([0x7BEDC0 + n * 0x1F54] != 0) and bit 0x800000
- *                        of [0x7DE458] is clear, else the default 0x6F11C0
- *   0x001CD200(on)       the developers' UNLOCK FEATURES switch (0x001CCF00,
- *                        frontNetwork.c, flag 0x75AEF4): on = -1 into profile
- *                        +0xBF0 .. +0xC4B (the unlock bit fields) and 4 into
- *                        the 48 award slots at +0x49C (0x18 apart)
- *   [0x7B0C7C]           the local player's controls (recomp_manual.c,
- *                        gyro); +0x14 -> the player, whose +0x7C -> its
- *                        character data
- * Health and ammo are not known yet: PROBE: SNAPSHOT / PROBE: COMPARE log
- * what changed in those three objects (and the objects the player points
- * at) between two presses, to find them on the console ([probe] lines).
- * TC:NYC's list: docs/tcny_clx_cheats.c.orig. */
+ * TS2's data (found 12-09 in the Linux harness, frame-timed memory dumps of
+ * the first story level: shots, damage, death):
+ *   0x4B2B80 + n * 0x1254   per-player HUD state, n = 0..3; +0x0C = the
+ *                           health the HUD shows (a copy)
+ *   [[0x4A1460]+0x1BC]      player 1's body: +0x19C = health (float, 40 at
+ *                           the start of the first level, 0 = dead); hits go
+ *                           through sub_00053330 (recomp_manual.c wraps it)
+ *   [0x4BBA20]              player 1's character (also [0x356BC8])
+ *     +0x400 + 4 * w        rounds in the clip of weapon w (int)
+ *     +0xA00 + 4 * t        rounds in reserve of ammo type t (int)
+ * God mode: hits on player 1 do no damage (sub_00053330 wrapper), and once
+ * per game frame (clx_cheats_tick, from the view-angle wrapper) the health
+ * is put back to the most seen in the level. Infinite ammo: every clip and
+ * reserve slot is kept from going down, once per frame.
+ * TSFP's list: work/tsfp_clx_cheats.c.orig; TC:NYC's: docs/tcny_clx_cheats.c.orig. */
 #include "clx_settings.h"
 #include "platform/overlay.h"
 
@@ -51,44 +51,114 @@ static unsigned now_ms(void)
     return (unsigned)(ts.tv_sec * 1000u + ts.tv_nsec / 1000000);
 }
 
+/* Player 1's character, when a level is loaded. */
 static uint32_t controls(void)
 {
     uint32_t c;
     if (!g_xbox_mem_offset)
         return 0;
-    c = *g32(0x7B0C7C);
+    c = *g32(0x4BBA20);
     return valid(c) ? c : 0;
 }
 
-/* In a level: the controls point at a player. */
-static int in_game(void)
+/* Player 1's body (health +0x19C), or 0. */
+static uint32_t body(void)
 {
-    uint32_t c = controls();
-    return c && valid(*g32(c + 0x14));
-}
-
-static uint32_t profile(void)
-{
+    uint32_t p, b;
     if (!g_xbox_mem_offset)
         return 0;
-    if (!(*g32(0x7DE458) & 0x800000u) && *g32(0x7BEDC0))
-        return 0x7C0050u;
-    return 0x6F11C0u;
+    p = *g32(0x4A1460);
+    if (!valid(p))
+        return 0;
+    b = *g32(p + 0x1BC);
+    return valid(b) ? b : 0;
+}
+
+static int in_game(void)
+{
+    return controls() != 0;
 }
 
 /* ── The cheats ───────────────────────────────────────────────────── */
 
-static const char *do_unlock(void)
+static int s_god, s_ammo;
+static float s_hmax;
+static uint32_t s_char;
+static uint32_t s_slot[2][48];          /* clip and reserve slots seen last frame */
+
+static const char *do_god(void)
 {
-    uint32_t p = profile(), o;
-    if (!p)
-        return "NOT READY";
-    for (o = 0xBF0; o < 0xC4C; o += 4)
-        *g32(p + o) = 0xFFFFFFFFu;
-    for (o = 0; o < 0x480; o += 0x18)
-        *g32(p + 0x49C + o) = 4;
-    printf("[cheat] everything unlocked in profile %08X (game's UNLOCK FEATURES)\n", p);
+    s_god = !s_god;
+    s_hmax = 0.0f;
+    printf("[cheat] god mode %s\n", s_god ? "on" : "off");
+    return s_god ? "ON" : "OFF";
+}
+
+static const char *do_ammo(void)
+{
+    s_ammo = !s_ammo;
+    s_char = 0;
+    printf("[cheat] infinite ammo %s\n", s_ammo ? "on" : "off");
+    return s_ammo ? "ON" : "OFF";
+}
+
+static const char *do_refill(void)
+{
+    volatile float *h;
+    if (!in_game())
+        return "NOT IN A LEVEL";
+    if (!body())
+        return "NOT IN A LEVEL";
+    h = (volatile float *)g32(body() + 0x19C);
+    if (*h > 0.0f && *h < 40.0f)
+        *h = 40.0f;
     return "DONE";
+}
+
+int clx_cheat_god(void) { return s_god; }
+
+/* Once per game frame (recomp_manual.c, sub_00148EC0). */
+void clx_cheats_tick(void)
+{
+    uint32_t c = controls();
+    int k, i;
+    static int autoon = -1;
+    if (autoon < 0) {
+        const char *e = getenv("CLX_CHEAT_AUTO");
+        autoon = e && *e == '1';
+        if (autoon) {
+            s_god = s_ammo = 1;
+            printf("[cheat] god mode and infinite ammo on (CLX_CHEAT_AUTO=1)\n");
+        }
+    }
+    if (!c || (!s_god && !s_ammo))
+        return;
+    if (s_god && body()) {
+        volatile float *h = (volatile float *)g32(body() + 0x19C);
+        float v = *h;
+        if (v > s_hmax && v < 1000.0f)
+            s_hmax = v;                  /* full health of this level, as seen */
+        if (v > 0.0f && v < s_hmax)
+            *h = s_hmax;
+    }
+    if (s_ammo) {
+        if (c != s_char) {               /* new level: take the slots as they are */
+            s_char = c;
+            for (k = 0; k < 2; k++)
+                for (i = 0; i < 48; i++)
+                    s_slot[k][i] = *g32(c + (k ? 0xA00u : 0x400u) + 4u * i);
+            return;
+        }
+        for (k = 0; k < 2; k++)
+            for (i = 0; i < 48; i++) {
+                volatile uint32_t *q = g32(c + (k ? 0xA00u : 0x400u) + 4u * i);
+                uint32_t v = *q, was = s_slot[k][i];
+                if (v < was && was < 1000u)
+                    *q = was;            /* a shot or a reload: put it back */
+                else
+                    s_slot[k][i] = v;    /* a pickup or a new weapon */
+            }
+    }
 }
 
 /* ── Probe: what changed between two presses ───────────────────────── */
@@ -241,9 +311,9 @@ typedef struct {
 } Cheat;
 
 static const Cheat k_cheats[] = {
-    { "UNLOCK EVERYTHING",                 do_unlock },
-    { "PROBE: SNAPSHOT",                   do_snapshot },
-    { "PROBE: COMPARE",                    do_compare },
+    { "GOD MODE",                          do_god },
+    { "INFINITE AMMO",                     do_ammo },
+    { "REFILL HEALTH",                     do_refill },
 };
 #define NCHEATS ((int)(sizeof k_cheats / sizeof k_cheats[0]))
 
@@ -271,8 +341,14 @@ static void paint(void)
         if (i == s_sel)
             ovl_rect(x0 + 6, y - 3, w - 12, lh, OVL_RGBA(60, 64, 96, 255));
         ovl_text(x0 + 16, y, sc, c, k_cheats[i].label);
-        if (i == s_msg_row && s_msg)
-            ovl_text(x0 + w - 20 - ovl_text_width(sc, s_msg), y, sc, green, s_msg);
+        {   /* the toggles always show their state */
+            const char *st = k_cheats[i].run == do_god ? (s_god ? "ON" : "OFF")
+                           : k_cheats[i].run == do_ammo ? (s_ammo ? "ON" : "OFF")
+                           : (i == s_msg_row ? s_msg : NULL);
+            if (st)
+                ovl_text(x0 + w - 20 - ovl_text_width(sc, st), y, sc,
+                         !strcmp(st, "OFF") ? grey : green, st);
+        }
     }
     ovl_text(x0 + 16, y0 + h - 20, 1, grey, "UP/DOWN CHOOSE   A APPLY   B CLOSE");
     ovl_publish(1);
@@ -459,12 +535,7 @@ int clx_cheats_hook(unsigned char *r, unsigned host)
 
     static int cheats = -1, probe = -1;
 
-    (void)cheats; (void)probe; (void)holding; (void)pulse; (void)ly; (void)ry; (void)b; (void)edge;
-    /* TS2 build 07: L or R3 toggles the gyro (user's ask, 12-09). */
-    if (!clx_menu_is_open())
-        zoom_track(r);
-    return 0;   /* TS2: TSFP cheat list / probe off (wrong addresses) */
-
+    (void)do_snapshot; (void)do_compare;
     if (!s_open && !clx_menu_is_open())
         zoom_track(r);
     if (probe < 0) {
@@ -475,12 +546,12 @@ int clx_cheats_hook(unsigned char *r, unsigned host)
     }
     if (probe)
         watch_tick();
-    /* Build 13: the list and its "HOLD (-) FOR CHEATS" note are off in the
-     * release (health/ammo not found yet); CLX_CHEATS=1 in clx_env.txt. */
+    /* TS2 build 09: the list and its "HOLD (-) FOR CHEATS" note are on;
+     * CLX_CHEATS=0 in clx_env.txt turns them off. */
     if (cheats < 0) {
         const char *e = getenv("CLX_CHEATS");
-        cheats = e && *e == '1';
-        printf("[cheat] list %s\n", cheats ? "on (hold -)" : "off (CLX_CHEATS=1 turns it on)");
+        cheats = !(e && *e == '0');      /* TS2 build 09: on by default */
+        printf("[cheat] list %s\n", cheats ? "on (hold -)" : "off (CLX_CHEATS=0)");
     }
     if (!cheats)
         return 0;

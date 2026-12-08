@@ -20,7 +20,8 @@ Tested on a real Switch (handheld):
 | Right stick, vertical aim | works; up looks up (INVERT CAMERA UP/DOWN in the port menu reverses it) |
 | Gyro aim | works on hardware; L or R3 turns it on and off. Build 08 turns the view directly (untested on hardware yet) |
 | Controller slot | build 08 puts the pad on player 1 (it was player 3; untested on hardware yet) |
-| Cheats, rumble | off for now |
+| Cheats | hold **−**: GOD MODE, INFINITE AMMO, REFILL HEALTH (build 09, untested on hardware yet) |
+| Rumble | off for now |
 | Network multiplayer | no |
 
 ## What you need
@@ -66,6 +67,7 @@ been re-run end to end for TS2 from a fresh clone. Reports are welcome.
   and axis flips. While the menu is open the game gets no input. **−** or **B** closes it
   and saves `clx_options.txt`.
 - **L or R3**: turns gyro aim on or off (GYRO AIM must be on in the port menu).
+- **Hold −** (in a level): the cheat list. `CLX_CHEATS=0` in `clx_env.txt` turns it off.
 - The game's own controls are unchanged from the Xbox version.
 
 ## Settings
