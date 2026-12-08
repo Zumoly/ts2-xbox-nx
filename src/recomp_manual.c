@@ -759,49 +759,15 @@ float clx_bubble_height(void) { return 240.0f; }
  * (harness 12-09: stick up gives LY = RY = 1), but HW build 05 looked down
  * with the stick up: TS2's own look default. camera_invert_y=0 (default)
  * negates axis 4 so stick up looks up; 1 keeps the game's way.
- * Gyro (gyro_aim=1): the pad's rate goes into axes 2/4 as the deflection
- * that turns the view as fast, full stick = CLX_GYRO_YAW (150) /
- * CLX_GYRO_PITCH (90) deg/s (TS2's look rates not measured yet; gyro_sens
- * tunes it). The pad is read at most once per 8 ms. "[axis]" lines every
- * 10 s list who reads the right stick while it is pushed. */
+ * Gyro (gyro_aim=1): build 08 turns the view itself, see sub_00148EC0.
+ * "[axis]" lines every 10 s list who reads the right stick while pushed. */
+#ifndef TS2_PITCH_UP
+#define TS2_PITCH_UP 1.0f
+#endif
 extern void sub_000DA440_gen(void);
 int clx_gyro_aim(float dt, int inverted, float *right, float *up);
-
-static float s_ts2_gy[2];               /* deg/s: right, up */
-static float s_ts2_k[2];
 static int s_ts2_toggle = -1;          /* 1: only while L / R3 has it on (clx_cheats.c) */
 int clx_gyro_zoomed(void);
-
-static void ts2_gyro_tick(void)
-{
-    static struct timespec last;
-    struct timespec now;
-    float dt, right = 0.0f, up = 0.0f;
-    clock_gettime(CLOCK_MONOTONIC, &now);
-    dt = last.tv_sec ? (float)(now.tv_sec - last.tv_sec) + (float)(now.tv_nsec - last.tv_nsec) * 1e-9f : 0.0f;
-    if (last.tv_sec && dt < 0.008f)
-        return;
-    last = now;
-    if (!(s_ts2_k[0] > 0.0f)) {
-        const char *y = getenv("CLX_GYRO_YAW"), *p = getenv("CLX_GYRO_PITCH");
-        s_ts2_k[0] = y && atof(y) > 1.0 ? (float)atof(y) : 150.0f;
-        s_ts2_k[1] = p && atof(p) > 1.0 ? (float)atof(p) : 90.0f;
-        fprintf(stderr, "[gyro] into the right stick: full stick = %.0f / %.0f deg/s\n",
-                (double)s_ts2_k[0], (double)s_ts2_k[1]);
-    }
-    if (s_ts2_toggle < 0) {
-        const char *z = getenv("CLX_GYRO_ZOOM");
-        s_ts2_toggle = !(z && *z == '0');
-        fprintf(stderr, "[gyro] %s\n", s_ts2_toggle ? "L or R3 turns it on and off" : "always on (CLX_GYRO_ZOOM=0)");
-    }
-    if (dt <= 0.0f || dt > 0.25f || (s_ts2_toggle && !clx_gyro_zoomed())
-        || !clx_gyro_aim(dt, g_clx.cam_invert, &right, &up)) {
-        s_ts2_gy[0] = s_ts2_gy[1] = 0.0f;
-        return;
-    }
-    s_ts2_gy[0] = right / dt;
-    s_ts2_gy[1] = up / dt;
-}
 
 static void ts2_axis_hist(uint32_t ra, uint32_t axis, double v)
 {
@@ -845,12 +811,71 @@ void sub_000DA440(void)
         ts2_axis_hist(ra, axis, *v);
         if (axis == 4 && !g_clx.cam_invert)
             *v = -*v;
-        ts2_gyro_tick();
-        if (axis == 2 && s_ts2_gy[0] != 0.0f)
-            *v += (double)(s_ts2_gy[0] / s_ts2_k[0]);
-        if (axis == 4 && s_ts2_gy[1] != 0.0f)
-            *v -= (double)(s_ts2_gy[1] / s_ts2_k[1]);  /* "up" (-) once flipped */
-        if (*v > 1.0) *v = 1.0;
-        if (*v < -1.0) *v = -1.0;
     }
+}
+
+/* Build 08: the gyro turns the view angles directly. sub_00148EC0 applies the
+ * frame's look input to the player [0x4A1460]: yaw +0x148 (degrees, 0..360,
+ * stick right = down), pitch +0x14C (up = higher) (degrees, clamped to +-[0x4A1464]). Going
+ * through the stick (builds 06/07) ran the gyro through TS2's look ramp
+ * (+0x8A8) and its walking recentre: +0x150 == 2 pulls the pitch back to level
+ * while the look stick's y is 0, so the gyro's up/down bounced back. While the
+ * gyro is on, state 0/2 is held at 1 (level reached) before the call.
+ * CLX_GYRO_SCALE (default 1) = view degrees per pad degree, times gyro_sens. */
+extern void sub_00148EC0_gen(void);
+static float s_ts2_gscale = -1.0f;
+static float s_ts2_psign;              /* pitch change for "up": measured, see below */
+
+void sub_00148EC0(void)
+{
+    static struct timespec last;
+    struct timespec now;
+    uint32_t p = MEM32(0x4A1460);
+    float dt, right = 0.0f, up = 0.0f;
+    int on;
+
+    clock_gettime(CLOCK_MONOTONIC, &now);
+    dt = last.tv_sec ? (float)(now.tv_sec - last.tv_sec) + (float)(now.tv_nsec - last.tv_nsec) * 1e-9f : 0.0f;
+    last = now;
+    if (s_ts2_toggle < 0) {
+        const char *z = getenv("CLX_GYRO_ZOOM"), *k = getenv("CLX_GYRO_SCALE"), *ps = getenv("CLX_GYRO_PSIGN");
+        s_ts2_toggle = !(z && *z == '0');
+        s_ts2_gscale = (k && atof(k) > 0.05 && atof(k) < 10.0) ? (float)atof(k) : 1.0f;
+        s_ts2_psign = (ps && atoi(ps) < 0) ? -1.0f : TS2_PITCH_UP;
+        fprintf(stderr, "[gyro] turns the view angles: scale %.2f, %s\n", (double)s_ts2_gscale,
+                s_ts2_toggle ? "L or R3 turns it on and off" : "always on (CLX_GYRO_ZOOM=0)");
+    }
+    on = p && (!s_ts2_toggle || clx_gyro_zoomed()) && g_clx.gyro_aim;
+    if (on) {
+        uint32_t st = MEM32(p + 0x150);
+        if (st == 0 || st == 2)
+            MEM32(p + 0x150) = 1;
+        if (dt > 0.0f && dt < 0.25f && clx_gyro_aim(dt, g_clx.cam_invert, &right, &up)) {
+            float yaw = MEMF(p + 0x148) - right * s_ts2_gscale;   /* harness: stick right lowers the yaw */
+            float pitch = MEMF(p + 0x14C) + up * s_ts2_gscale * s_ts2_psign;
+            float lim = MEMF(0x4A1464);
+            while (yaw >= 360.0f) yaw -= 360.0f;
+            while (yaw < 0.0f) yaw += 360.0f;
+            if (lim > 1.0f && lim < 120.0f) {
+                if (pitch > lim) pitch = lim;
+                if (pitch < -lim) pitch = -lim;
+            }
+            if (isfinite(yaw) && isfinite(pitch)) {
+                MEMF(p + 0x148) = yaw;
+                MEMF(p + 0x14C) = pitch;
+            }
+        }
+    }
+    sub_00148EC0_gen();
+#ifndef __SWITCH__
+    if (p && getenv("TS2_LOG_VIEW")) {
+        static time_t t0;
+        time_t t = time(NULL);
+        if (t != t0) {
+            t0 = t;
+            fprintf(stderr, "[view] yaw %.1f pitch %.1f lim %.1f state %u\n", (double)MEMF(p + 0x148),
+                    (double)MEMF(p + 0x14C), (double)MEMF(0x4A1464), MEM32(p + 0x150));
+        }
+    }
+#endif
 }
