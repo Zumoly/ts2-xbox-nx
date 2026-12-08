@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Build TimeSplitters: Future Perfect (Xbox) from your own default.xbe: for the Nintendo
+# Build TimeSplitters 2 (Xbox) from your own default.xbe: for the Nintendo
 # Switch, for Linux, for Windows, or for Android.
 #
 #   ./build_from_xbe.sh /path/to/default.xbe
 #
-# 1. checks the XBE (Europe disc, SHA-1 below; other versions are untested)
+# 1. checks the XBE (Europe Rev 1 disc, SHA-1 below; other versions are untested)
 # 2. makes the homebrew icon and loading logo from the XBE's title image
 # 3. lifts the XBE's x86 code to C (tools/regen.sh, ~15 min, ~15 GB RAM)
 # 4. builds what VARIANTS asks for (default: the two Switch NROs)
@@ -40,7 +40,7 @@
 #   GLSLANG_DIR  glslang for the Switch; default $WORK/glslang-switch
 set -euo pipefail
 
-XBE_SHA1=c8d2cd76b5abbc17202ab963c4dc1ce28aed1fca   # TimeSplitters FP (Europe) Xbox
+XBE_SHA1=ba348d7458b7cb265ecb8201cd7cc4a1c75928fa   # TimeSplitters 2 (Europe, Rev 1) Xbox
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 OUT="${OUT:-$REPO/out}"
 WORK="${WORK:-$OUT/work}"

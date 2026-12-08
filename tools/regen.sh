@@ -38,9 +38,11 @@ mkdir -p "$GEN"
 # recomp_types.h is written only when absent, so a stale copy would hide
 # register-model changes in the toolkit. Nothing here edits it by hand.
 rm -f "$GEN/recomp_types.h"
-python3 -m tools.recomp "$XBE" --game-name "TimeSplitters Future Perfect" --all --split 250 \
+python3 -m tools.recomp "$XBE" --game-name "TimeSplitters 2" --all --split 250 \
     --gen-dir "$GEN" --exclude-manual "$HERE/src/recomp_manual.c" \
-    --mmio-sections DSOUND,XPP,D3D,D3DX,XGRPH,XMV \
+    --mmio-sections DSOUND,XPP,D3D,XGRPH \
     --coalesce-functions "$HERE/config/coalesce.json" \
     ${TRACE_FUNCS:+--trace-functions "$TRACE_FUNCS"}
+# Unresolved call stubs log their first call ([STUB] 0x...) instead of doing nothing.
+python3 "$HERE/tools/stub_log.py" "$GEN/recomp_stubs_unresolved.c"
 # (Conker's subtitle-box patch, tools/bubble_patch.py, is not used for TSFP.)
