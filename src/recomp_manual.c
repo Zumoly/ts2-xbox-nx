@@ -750,3 +750,99 @@ void clx_camera_curve_mouse(int on) { (void)on; }
 int32_t clx_bubble_wrap(void) { return 40; }
 int32_t clx_bubble_line_limit(void) { return 6; }
 float clx_bubble_height(void) { return 240.0f; }
+
+/* ── Right stick: invert + gyro (TS2, 12-09) ─────────────────────────
+ * sub_000DA440(pad, axis) is the game's stick getter: axis 1 LX (+0x30),
+ * 2 RX (+0x34), 3 LY (+0x38, negated), 4 RY (+0x3C, negated) of the pad
+ * record (0x2CDC68 + n*0x84; bytes 0..255, 128 centre, up = 1), through
+ * the dead zone (+0x40, 0.25) into st(0), -1..1. The pad layer is right
+ * (harness 12-09: stick up gives LY = RY = 1), but HW build 05 looked down
+ * with the stick up: TS2's own look default. camera_invert_y=0 (default)
+ * negates axis 4 so stick up looks up; 1 keeps the game's way.
+ * Gyro (gyro_aim=1): the pad's rate goes into axes 2/4 as the deflection
+ * that turns the view as fast, full stick = CLX_GYRO_YAW (150) /
+ * CLX_GYRO_PITCH (90) deg/s (TS2's look rates not measured yet; gyro_sens
+ * tunes it). The pad is read at most once per 8 ms. "[axis]" lines every
+ * 10 s list who reads the right stick while it is pushed. */
+extern void sub_000DA440_gen(void);
+int clx_gyro_aim(float dt, int inverted, float *right, float *up);
+
+static float s_ts2_gy[2];               /* deg/s: right, up */
+static float s_ts2_k[2];
+
+static void ts2_gyro_tick(void)
+{
+    static struct timespec last;
+    struct timespec now;
+    float dt, right = 0.0f, up = 0.0f;
+    clock_gettime(CLOCK_MONOTONIC, &now);
+    dt = last.tv_sec ? (float)(now.tv_sec - last.tv_sec) + (float)(now.tv_nsec - last.tv_nsec) * 1e-9f : 0.0f;
+    if (last.tv_sec && dt < 0.008f)
+        return;
+    last = now;
+    if (!(s_ts2_k[0] > 0.0f)) {
+        const char *y = getenv("CLX_GYRO_YAW"), *p = getenv("CLX_GYRO_PITCH");
+        s_ts2_k[0] = y && atof(y) > 1.0 ? (float)atof(y) : 150.0f;
+        s_ts2_k[1] = p && atof(p) > 1.0 ? (float)atof(p) : 90.0f;
+        fprintf(stderr, "[gyro] into the right stick: full stick = %.0f / %.0f deg/s\n",
+                (double)s_ts2_k[0], (double)s_ts2_k[1]);
+    }
+    if (dt <= 0.0f || dt > 0.25f || !clx_gyro_aim(dt, g_clx.cam_invert, &right, &up)) {
+        s_ts2_gy[0] = s_ts2_gy[1] = 0.0f;
+        return;
+    }
+    s_ts2_gy[0] = right / dt;
+    s_ts2_gy[1] = up / dt;
+}
+
+static void ts2_axis_hist(uint32_t ra, uint32_t axis, double v)
+{
+    static uint32_t ras[16], cnt[16], axs[16];
+    static time_t t0;
+    static int lines;
+    time_t t = time(NULL);
+    int i;
+    if (fabs(v) > 0.25) {
+        for (i = 0; i < 16 && ras[i] && !(ras[i] == ra && axs[i] == axis); i++)
+            ;
+        if (i < 16) {
+            ras[i] = ra;
+            axs[i] = axis;
+            cnt[i]++;
+        }
+    }
+    if (!t0)
+        t0 = t;
+    if (t - t0 >= 10) {
+        t0 = t;
+        if (ras[0] && lines < 30) {
+            char buf[512];
+            int n = 0;
+            lines++;
+            for (i = 0; i < 16 && ras[i]; i++)
+                n += snprintf(buf + n, sizeof buf - n, " %08X/a%u:%u", ras[i], axs[i], cnt[i]);
+            fprintf(stderr, "[axis] right stick pushed, readers (return/axis:count):%s\n", buf);
+        }
+        memset(ras, 0, sizeof ras);
+        memset(cnt, 0, sizeof cnt);
+    }
+}
+
+void sub_000DA440(void)
+{
+    uint32_t ra = MEM32(esp), axis = MEM32(esp + 8);
+    sub_000DA440_gen();
+    if (axis == 2 || axis == 4) {
+        double *v = &g_fp_stack[g_fp_top & 7];
+        ts2_axis_hist(ra, axis, *v);
+        if (axis == 4 && !g_clx.cam_invert)
+            *v = -*v;
+        ts2_gyro_tick();
+        if (axis == 2 && s_ts2_gy[0] != 0.0f)
+            *v += (double)(s_ts2_gy[0] / s_ts2_k[0]);
+        if (axis == 4 && s_ts2_gy[1] != 0.0f)
+            *v -= (double)(s_ts2_gy[1] / s_ts2_k[1]);  /* "up" (-) once flipped */
+        if (*v > 1.0) *v = 1.0;
+        if (*v < -1.0) *v = -1.0;
+    }
+}

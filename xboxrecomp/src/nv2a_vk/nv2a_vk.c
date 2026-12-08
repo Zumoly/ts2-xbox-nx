@@ -5386,6 +5386,28 @@ static VkImageView ovl_view(void)
     return view;
 }
 
+/* RECOMP_VK_CROP="r,b": logical pixels (of the title's 640x480) never drawn
+ * at the right / bottom edge, cut at present so the picture fills the
+ * screen. TS2 draws its 3D view into 637x477 (black 3-pixel strips that a
+ * TV's overscan hid). */
+static void present_crop(const VkSurf *s, float *fx, float *fy)
+{
+    static int init;
+    static float cr, cb;
+    float lw, lh;
+    if (!init) {
+        const char *e = getenv("RECOMP_VK_CROP");
+        init = 1;
+        if (e && sscanf(e, "%f,%f", &cr, &cb) == 2 && (cr > 0.0f || cb > 0.0f))
+            fprintf(stderr, "  [VK] present crop: %g right, %g bottom (RECOMP_VK_CROP)\n",
+                    (double)cr, (double)cb);
+    }
+    lw = (float)s->w / (float)s->aa_sx;
+    lh = (float)s->h / (float)s->aa_sy;
+    *fx = cr > 0.0f && cr < lw * 0.25f ? 1.0f - cr / lw : 1.0f;
+    *fy = cb > 0.0f && cb < lh * 0.25f ? 1.0f - cb / lh : 1.0f;
+}
+
 static int present_fxaa(VkSurf *s, VkImage dst, VkImageView dview, VkFormat fmt, VkExtent2D ext,
                         int dx, int dy, int dw, int dh, VkImageLayout final,
                         VkPipelineStageFlags final_stage)
@@ -5444,7 +5466,11 @@ static int present_fxaa(VkSurf *s, VkImage dst, VkImageView dview, VkFormat fmt,
     wr[1].pImageInfo = &oi;
     p_push_desc(s_cb, VK_PIPELINE_BIND_POINT_GRAPHICS, s_pp_layout, 0, 2, wr);
     s_desc_cb_gen = 0;                  /* s_layout's pushed set is disturbed */
-    pc[0] = (float)dx; pc[1] = (float)dy; pc[2] = (float)dw; pc[3] = (float)dh;
+    {
+        float fx, fy;
+        present_crop(s, &fx, &fy);
+        pc[0] = (float)dx; pc[1] = (float)dy; pc[2] = (float)dw / fx; pc[3] = (float)dh / fy;
+    }
     pc[4] = 1.0f / (float)s->pw; pc[5] = 1.0f / (float)s->ph;
     pc[6] = ov ? 1.0f : 0.0f;           /* overlay */
     pc[7] = nv2a_vk_fxaa ? 1.0f : 0.0f; /* FXAA, or a plain copy */
@@ -6150,8 +6176,12 @@ static void vk_flip(void)
                 memset(&bl, 0, sizeof bl);
                 bl.srcSubresource.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT;
                 bl.srcSubresource.layerCount = 1;
-                bl.srcOffsets[1].x = (int32_t)s->pw;
-                bl.srcOffsets[1].y = (int32_t)s->ph;
+                {
+                    float fx, fy;
+                    present_crop(s, &fx, &fy);
+                    bl.srcOffsets[1].x = (int32_t)((float)s->pw * fx + 0.5f);
+                    bl.srcOffsets[1].y = (int32_t)((float)s->ph * fy + 0.5f);
+                }
                 bl.srcOffsets[1].z = 1;
                 bl.dstSubresource = bl.srcSubresource;
                 bl.dstOffsets[0].x = dx;
