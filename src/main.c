@@ -537,6 +537,10 @@ static int game_main(void)
      * so nothing was saved and every boot compiled every program again. */
     setenv("RECOMP_CACHE_DIR", "sdmc:/switch/ts2x/", 0);
 #endif
+    /* TS2 draws its 3D view into 637x477 of 640x480: a black 3-pixel strip
+     * at the right and bottom (HW 12-09, harness frames too) that a TV's
+     * overscan hid. Cut at present (nv2a_vk.c present_crop). */
+    setenv("RECOMP_VK_CROP", "3,3", 0);
 
     game_dir = getenv("NFSU2_GAME_DIR");
     if (!game_dir || !game_dir[0])
