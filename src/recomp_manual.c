@@ -765,9 +765,9 @@ float clx_bubble_height(void) { return 240.0f; }
 #define TS2_PITCH_UP 1.0f
 #endif
 extern void sub_000DA440_gen(void);
-int clx_gyro_aim(float dt, int inverted, float *right, float *up);
+int clx_gyro_aim(unsigned port, float dt, int inverted, float *right, float *up);
 static int s_ts2_toggle = -1;          /* 1: only while L / R3 has it on (clx_cheats.c) */
-int clx_gyro_zoomed(void);
+int clx_gyro_zoomed(unsigned pad);
 
 static void ts2_axis_hist(uint32_t ra, uint32_t axis, double v)
 {
@@ -829,15 +829,25 @@ static float s_ts2_psign;              /* pitch change for "up": measured, see b
 
 void sub_00148EC0(void)
 {
-    static struct timespec last;
-    struct timespec now;
-    uint32_t p = MEM32(0x4A1460);
+    static struct timespec lasts[4];
+    struct timespec now, *last;
+    uint32_t p = MEM32(0x4A1460), base = MEM32(0x4A1388), port, n;
     float dt, right = 0.0f, up = 0.0f;
     int on;
 
+    /* [0x4A1460] is the player being updated; the players are an array at
+     * [0x4A1388] (0xD3C each). In split screen this runs once per player:
+     * each player n turns with the gyro of their own pad, [0x2CE8C8 + 4n].
+     * The cheats stay player 1's. */
+    n = (p && base && p >= base && (p - base) % 0xD3Cu == 0) ? (p - base) / 0xD3Cu : 4u;
+    if (n >= 4u) {
+        sub_00148EC0_gen();
+        return;
+    }
+    last = &lasts[n];
     clock_gettime(CLOCK_MONOTONIC, &now);
-    dt = last.tv_sec ? (float)(now.tv_sec - last.tv_sec) + (float)(now.tv_nsec - last.tv_nsec) * 1e-9f : 0.0f;
-    last = now;
+    dt = last->tv_sec ? (float)(now.tv_sec - last->tv_sec) + (float)(now.tv_nsec - last->tv_nsec) * 1e-9f : 0.0f;
+    *last = now;
     if (s_ts2_toggle < 0) {
         const char *z = getenv("CLX_GYRO_ZOOM"), *k = getenv("CLX_GYRO_SCALE"), *ps = getenv("CLX_GYRO_PSIGN");
         s_ts2_toggle = !(z && *z == '0');
@@ -846,12 +856,25 @@ void sub_00148EC0(void)
         fprintf(stderr, "[gyro] turns the view angles: scale %.2f, %s\n", (double)s_ts2_gscale,
                 s_ts2_toggle ? "L or R3 turns it on and off" : "always on (CLX_GYRO_ZOOM=0)");
     }
-    on = p && (!s_ts2_toggle || clx_gyro_zoomed()) && g_clx.gyro_aim;
+    /* 0x2CE8C8: player -> Xbox port (= our pad). The gyro and its toggle are
+     * those of the pad the player plays with: with the Joy-Cons on the console
+     * a Pro Controller is pad 2 and still plays player 1 (HW 12-10). */
+    port = MEM32(0x2CE8C8 + 4u * n);
+    on = p && port < 4 && (!s_ts2_toggle || clx_gyro_zoomed(port)) && g_clx.gyro_aim;
+#ifndef __SWITCH__
+    if (getenv("TS2_LOG_VIEW")) {
+        static int was[4] = { -1, -1, -1, -1 };
+        if (was[n] != (int)(port << 1 | (unsigned)on)) {
+            was[n] = (int)(port << 1 | (unsigned)on);
+            fprintf(stderr, "[view] player %u is on port %u, gyro %s\n", n + 1, port, on ? "on" : "off");
+        }
+    }
+#endif
     if (on) {
         uint32_t st = MEM32(p + 0x150);
         if (st == 0 || st == 2)
             MEM32(p + 0x150) = 1;
-        if (dt > 0.0f && dt < 0.25f && clx_gyro_aim(dt, g_clx.cam_invert, &right, &up)) {
+        if (dt > 0.0f && dt < 0.25f && clx_gyro_aim(port, dt, g_clx.cam_invert, &right, &up)) {
             float yaw = MEMF(p + 0x148) - right * s_ts2_gscale;   /* harness: stick right lowers the yaw */
             float pitch = MEMF(p + 0x14C) + up * s_ts2_gscale * s_ts2_psign;
             float lim = MEMF(0x4A1464);
@@ -868,7 +891,8 @@ void sub_00148EC0(void)
         }
     }
     sub_00148EC0_gen();
-    clx_cheats_tick();                  /* god mode, infinite ammo (clx_cheats.c) */
+    if (n == 0)
+        clx_cheats_tick();              /* god mode, infinite ammo (clx_cheats.c) */
 #ifndef __SWITCH__
     if (p && getenv("TS2_LOG_VIEW")) {
         static time_t t0;
@@ -885,7 +909,7 @@ void sub_00148EC0(void)
 /* God mode (clx_cheats.c): sub_00053330 applies one hit. eax = the hit:
  * [+0] the victim character, +0x1C the damage; the victim's armour
  * ([+0x124]+0x10) takes it first, then its health +0x19C, clamped at 0 (death).
- * Player 1's character is [[0x4A1460]+0x1BC] (gdb watchpoint in the harness,
+ * Player 1's character is [[0x4A1388]+0x1BC] (gdb watchpoint in the harness,
  * 12-09). With god mode on, a hit on it does nothing, however big. */
 extern void sub_00053330_gen(void);
 int clx_cheat_god(void);
@@ -893,7 +917,7 @@ int clx_cheat_god(void);
 void sub_00053330(void)
 {
     uint32_t hit = g_eax, p;
-    if (hit && clx_cheat_god() && (p = MEM32(0x4A1460)) != 0 && MEM32(hit) == MEM32(p + 0x1BC))
+    if (hit && clx_cheat_god() && (p = MEM32(0x4A1388)) != 0 && MEM32(hit) == MEM32(p + 0x1BC))
         MEMF(hit + 0x1C) = 0.0f;
     sub_00053330_gen();
 }

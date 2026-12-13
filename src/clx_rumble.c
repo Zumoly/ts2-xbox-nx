@@ -141,14 +141,17 @@ static void hit_tick(void)
         usb_gamepad_pulse(0, kill ? 0x9000 : 0x5000, kill ? 0xD000 : 0xA000, kill ? 220 : 110);
 }
 
-void clx_pad_hook(unsigned char *report, unsigned host_buttons)
+void clx_pad_hook(int dev, unsigned char *report, unsigned host_buttons)
 {
     /* TS2: damage/hit rumble reads Conker/TSFP addresses -- off */
 #if !defined(_WIN32) || defined(CLX_PC_GL)
-    if (clx_cheats_hook(report, host_buttons))
+    if (dev < 0 || dev >= CLX_PADS)
         return;
-    clx_menu_hook(report, host_buttons);
+    if (clx_cheats_hook(dev, report, host_buttons))
+        return;
+    clx_menu_hook(dev, report, host_buttons);
 #else
+    (void)dev;
     (void)report;
     (void)host_buttons;
 #endif

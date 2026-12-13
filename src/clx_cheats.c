@@ -7,7 +7,7 @@
  * the first story level: shots, damage, death):
  *   0x4B2B80 + n * 0x1254   per-player HUD state, n = 0..3; +0x0C = the
  *                           health the HUD shows (a copy)
- *   [[0x4A1460]+0x1BC]      player 1's body: +0x19C = health (float, 40 at
+ *   [[0x4A1388]+0x1BC]      player 1's body: +0x19C = health (float, 40 at
  *                           the start of the first level, 0 = dead); hits go
  *                           through sub_00053330 (recomp_manual.c wraps it)
  *   [0x4BBA20]              player 1's character (also [0x356BC8])
@@ -67,7 +67,7 @@ static uint32_t body(void)
     uint32_t p, b;
     if (!g_xbox_mem_offset)
         return 0;
-    p = *g32(0x4A1460);
+    p = *g32(0x4A1388);
     if (!valid(p))
         return 0;
     b = *g32(p + 0x1BC);
@@ -285,22 +285,22 @@ static const char *do_compare(void)
  * R3 zooms the weapon in TSFP; the gyro aims only while zoomed
  * (recomp_manual.c). The game's own zoom state is not known yet, so each
  * R3 press (button bit 0x80) toggles it here; CLX_GYRO_ZOOM=0 = always. */
-static int s_zoom;
+static int s_zoom[CLX_PADS];
 
-int clx_gyro_zoomed(void) { return s_zoom; }
+int clx_gyro_zoomed(unsigned pad) { return pad < CLX_PADS && s_zoom[pad]; }
 
 /* Build 13: the Switch's L (the Xbox White button, report byte 9) toggles
  * it too, as the user asked. */
-static void zoom_track(const unsigned char *r)
+static void zoom_track(int dev, const unsigned char *r)
 {
-    static int was_r3, was_l;
+    static int was_r3[CLX_PADS], was_l[CLX_PADS];
     int r3 = (r[2] & 0x80) != 0, l = r[9] > 0x80;
-    if ((r3 && !was_r3) || (l && !was_l)) {
-        s_zoom = !s_zoom;
-        printf("[gyro] %s: zoom %s\n", r3 && !was_r3 ? "R3" : "L", s_zoom ? "on (gyro aims)" : "off");
+    if ((r3 && !was_r3[dev]) || (l && !was_l[dev])) {
+        s_zoom[dev] = !s_zoom[dev];
+        printf("[gyro] pad %d %s: zoom %s\n", dev + 1, r3 && !was_r3[dev] ? "R3" : "L", s_zoom[dev] ? "on (gyro aims)" : "off");
     }
-    was_r3 = r3;
-    was_l = l;
+    was_r3[dev] = r3;
+    was_l[dev] = l;
 }
 
 /* ── The list ─────────────────────────────────────────────────────── */
@@ -525,11 +525,13 @@ static void watch_tick(void)
 }
 
 /* Called for every pad report before the settings menu sees it. Returns 1
- * when it used the report (the list is open). */
-int clx_cheats_hook(unsigned char *r, unsigned host)
+ * when it used the report (the list is open). Any pad opens and drives the
+ * list: with the Joy-Cons on the console, a Pro Controller is player 2 (HW
+ * 12-10). Button state is per pad, and so is the gyro toggle. */
+int clx_cheats_hook(int dev, unsigned char *r, unsigned host)
 {
-    static int holding, pulse;
-    static unsigned prev, down_at, rep_at;
+    static int holding[CLX_PADS], pulse[CLX_PADS];
+    static unsigned prev[CLX_PADS], down_at[CLX_PADS], rep_at[CLX_PADS];
     unsigned b = host | r[2] | (unsigned)r[3] << 8, now = now_ms(), edge;
     int16_t ly = (int16_t)(r[14] | r[15] << 8), ry = (int16_t)(r[18] | r[19] << 8);
 
@@ -537,14 +539,14 @@ int clx_cheats_hook(unsigned char *r, unsigned host)
 
     (void)do_snapshot; (void)do_compare;
     if (!s_open && !clx_menu_is_open())
-        zoom_track(r);
+        zoom_track(dev, r);
     if (probe < 0) {
         const char *e = getenv("CLX_PROBE");
         probe = e && *e == '1';
         if (probe)
             printf("[watch] on: falling values in the player's objects are logged\n");
     }
-    if (probe)
+    if (probe && dev == 0)
         watch_tick();
     /* TS2 build 09: the list and its "HOLD (-) FOR CHEATS" note are on;
      * CLX_CHEATS=0 in clx_env.txt turns them off. */
@@ -555,49 +557,50 @@ int clx_cheats_hook(unsigned char *r, unsigned host)
     }
     if (!cheats)
         return 0;
-    hint_tick();
+    if (dev == 0)
+        hint_tick();
 
     if (ly > 16000 || ry > 16000) b |= 0x01;
     if (ly < -16000 || ry < -16000) b |= 0x02;
     if (r[4] > 0x80) b |= 0x10000;
     if (r[5] > 0x80) b |= 0x20000;
-    edge = b & ~prev;
-    prev = b;
+    edge = b & ~prev[dev];
+    prev[dev] = b;
 
     if (!s_open) {
         if (clx_menu_is_open())
             return 0;
         /* A finished tap: send BACK on to the game for a few polls. */
-        if (pulse > 0) {
-            pulse--;
+        if (pulse[dev] > 0) {
+            pulse[dev]--;
             r[2] |= 0x20;
             return 0;
         }
         if ((edge & 0x20) && !(b & 0x10)) {        /* BACK alone: maybe a hold */
-            holding = 1;
-            down_at = now;
+            holding[dev] = 1;
+            down_at[dev] = now;
         }
-        if (holding) {
+        if (holding[dev]) {
             if (b & 0x10) {                        /* + too: the settings combo */
-                holding = 0;
+                holding[dev] = 0;
                 return 0;
             }
             if (!(b & 0x20)) {                     /* released early: a tap */
-                holding = 0;
-                pulse = 6;
+                holding[dev] = 0;
+                pulse[dev] = 6;
                 r[2] |= 0x20;
                 return 0;
             }
             r[2] &= (unsigned char)~0x20;          /* still deciding */
-            if ((int)(now - down_at) < 500)
+            if ((int)(now - down_at[dev]) < 500)
                 return 0;
-            holding = 0;
+            memset(holding, 0, sizeof holding);
             s_open = 1;
             s_msg = NULL;
             s_msg_row = -1;
-            rep_at = now + 350;
+            rep_at[dev] = now + 350;
             paint();
-            printf("[cheat] list open\n");
+            printf("[cheat] list open (pad %d)\n", dev + 1);
             return 1;
         }
         return 0;
@@ -611,10 +614,10 @@ int clx_cheats_hook(unsigned char *r, unsigned host)
     } else {
         int dir = 0;
         if (edge & 0x03)
-            rep_at = now + 350;
-        else if ((b & 0x03) && (int)(now - rep_at) >= 0) {
+            rep_at[dev] = now + 350;
+        else if ((b & 0x03) && (int)(now - rep_at[dev]) >= 0) {
             edge |= b & 0x03;
-            rep_at = now + 120;
+            rep_at[dev] = now + 120;
         }
         if (edge & 0x01) dir = -1;
         if (edge & 0x02) dir = 1;

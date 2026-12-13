@@ -18,7 +18,7 @@
 
 #include <stdint.h>
 
-#define USB_GAMEPADS 2
+#define USB_GAMEPADS 4
 
 /* USB setup packet, as it arrives in a SETUP transfer's buffer. */
 typedef struct {
@@ -41,12 +41,12 @@ int usb_gamepad_control(int dev, const UsbSetup *setup, uint8_t *out, int max);
 /* Fill in the 20-byte input report. Returns the byte count written. */
 int usb_gamepad_report(int dev, uint8_t *out, int max);
 
-/* Set by a port to see pad 1's 20-byte report (bytes 2-3 digital buttons,
+/* Set by a port to see every pad's (dev 0..3) 20-byte report (bytes 2-3 digital buttons,
  * 4-11 analog buttons, 12-19 thumbs) before the title does, and change it:
  * an overlay menu swallows the input while it is open. host_buttons are the
  * pad's own digital buttons before RECOMP_PAD_MASK (a masked button can open
  * the menu); a RECOMP_PAD_SCRIPT press is already in the report. */
-extern void (*usb_gamepad_hook)(uint8_t *report, unsigned host_buttons);
+extern void (*usb_gamepad_hook)(int dev, uint8_t *report, unsigned host_buttons);
 
 /* A port may add its own host input (for example a mouse camera) to pad 1's
  * finished 20-byte report. Called after usb_gamepad_hook, before the title. */
@@ -70,7 +70,7 @@ void usb_gamepad_reset(int dev);
 
 /* Whether a host pad is there to drive `dev`. Pad 0 always is (the device
  * is plugged whether or not a host pad is); the others follow the host pad
- * (or RECOMP_PAD2_SCRIPT for pad 1), so the title sees them come and go. */
+ * (or RECOMP_PAD2_SCRIPT .. RECOMP_PAD4_SCRIPT), so the title sees them come and go. */
 int usb_gamepad_connected(int dev);
 
 #endif /* XBOX_USB_GAMEPAD_H */

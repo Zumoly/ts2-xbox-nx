@@ -1645,11 +1645,38 @@ static void state_dirty(void) { s_st_valid = 0; tex_bind_forget(); }
  * the clip set to that player's half; the vertex programs place it there
  * but do not stop at the edge, so without the scissor each view spilled
  * over the other. xemu scissors the same way. */
+/* SET_WINDOW_CLIP region 0 (0x2C0 x, 0x2E0 y: min in the low 12 bits, max
+ * inclusive in bits 16-27), when the type (0x2B4 bit 0) is inclusive, cut
+ * into the rectangle x0..x1, y0..y1 (logical pixels, x1/y1 exclusive).
+ * TimeSplitters 2 keeps each split-screen view in its quarter with it, not
+ * with the surface clip: without it the last player's sky dome covered the
+ * three other views (harness 12-13), and the character select's models
+ * spilled out of their panels. All zero (never set): no clip. */
+static void window_clip(const uint32_t *r, uint32_t *x0, uint32_t *y0, uint32_t *x1, uint32_t *y1)
+{
+    uint32_t h = r[0x2C0 / 4], v = r[0x2E0 / 4];
+    uint32_t ax0 = *x0, ay0 = *y0, ax1 = *x1, ay1 = *y1, a, b;
+    if ((r[0x2B4 / 4] & 1) || (!h && !v))
+        return;
+    a = h & 0xFFF; b = ((h >> 16) & 0xFFF) + 1;
+    if (a > ax0) ax0 = a;
+    if (b < ax1) ax1 = b;
+    a = v & 0xFFF; b = ((v >> 16) & 0xFFF) + 1;
+    if (a > ay0) ay0 = a;
+    if (b < ay1) ay1 = b;
+    if (ax1 > ax0 && ay1 > ay0) {       /* no overlap: leave the surface clip */
+        *x0 = ax0; *y0 = ay0; *x1 = ax1; *y1 = ay1;
+    }
+}
+
 static void surface_scissor(const uint32_t *r, const GlSurf *s, GLint sc[4])
 {
-    uint32_t x0 = (r[0x200 / 4] & 0xFFFF) * s->aa_sx, x1 = x0 + (r[0x200 / 4] >> 16) * s->aa_sx;
-    uint32_t y0 = (r[0x204 / 4] & 0xFFFF) * s->aa_sy, y1 = y0 + (r[0x204 / 4] >> 16) * s->aa_sy;
+    uint32_t x0 = r[0x200 / 4] & 0xFFFF, x1 = x0 + (r[0x200 / 4] >> 16);
+    uint32_t y0 = r[0x204 / 4] & 0xFFFF, y1 = y0 + (r[0x204 / 4] >> 16);
 
+    window_clip(r, &x0, &y0, &x1, &y1);
+    x0 *= s->aa_sx; x1 *= s->aa_sx;
+    y0 *= s->aa_sy; y1 *= s->aa_sy;
     sc[0] = sc[1] = sc[2] = sc[3] = 0;
     if (x1 > s->w) x1 = s->w;
     if (y1 > s->h) y1 = s->h;
@@ -1742,6 +1769,18 @@ static void apply_state(const uint32_t *r, int has_depth, const GlSurf *s)
     }
     glColorMask((cm & 0x00010000u) != 0, (cm & 0x00000100u) != 0,
                 (cm & 0x00000001u) != 0, (cm & 0x01000000u) != 0);
+    if (getenv("RECOMP_LOG_WCLIP")) {   /* harness: the window clip the title sets */
+        static uint32_t last[4];
+        static int lines;
+        uint32_t cur[4] = { r[0x2B4 / 4], r[0x2C0 / 4], r[0x2E0 / 4], r[0x200 / 4] ^ (r[0x204 / 4] << 1) };
+        if (memcmp(cur, last, sizeof cur) && lines < 400) {
+            memcpy(last, cur, sizeof cur);
+            lines++;
+            fprintf(stderr, "  [WCLIP] f%u type %08X h0 %08X v0 %08X h1 %08X v1 %08X surfclip %08X %08X vpoff %g %g\n",
+                    s_frame, r[0x2B4 / 4], r[0x2C0 / 4], r[0x2E0 / 4], r[0x2C4 / 4], r[0x2E4 / 4],
+                    r[0x200 / 4], r[0x204 / 4], (double)*(const float *)&r[0xA20 / 4], (double)*(const float *)&r[0xA24 / 4]);
+        }
+    }
     if (want.sc[2] > 0) {               /* rows are top-first, as in clears */
         glEnable(GL_SCISSOR_TEST);
         glScissor(want.sc[0], want.sc[1], want.sc[2], want.sc[3]);

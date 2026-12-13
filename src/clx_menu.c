@@ -360,9 +360,9 @@ static void act(const Item *it)
     }
 }
 
-void clx_menu_hook(unsigned char *r, unsigned host)
+void clx_menu_hook(int dev, unsigned char *r, unsigned host)
 {
-    static unsigned prev, rep_at, painted_at;
+    static unsigned prev[CLX_PADS], rep_at[CLX_PADS], painted_at;
     int swallow = s_open;
     unsigned b = host | r[2] | (unsigned)r[3] << 8, now = now_ms(), edge;
     int16_t ly = (int16_t)(r[14] | r[15] << 8), lx = (int16_t)(r[12] | r[13] << 8);
@@ -383,14 +383,14 @@ void clx_menu_hook(unsigned char *r, unsigned host)
     if (lx > 16000 || rx > 16000) b |= 0x08;
     if (r[4] > 0x80) b |= 0x10000;
     if (r[5] > 0x80) b |= 0x20000;
-    edge = b & ~prev;
-    prev = b;
+    edge = b & ~prev[dev];
+    prev[dev] = b;
     /* TC:NYC: BACK is the game's. The port menu opens on BACK+START
      * (Switch: - and + together); while it is open BACK/B close it. */
-    static int combo_prev;
+    static int combo_prev[CLX_PADS];
     int combo = (b & 0x30) == 0x30;
-    int combo_edge = combo && !combo_prev;
-    combo_prev = combo;
+    int combo_edge = combo && !combo_prev[dev];
+    combo_prev[dev] = combo;
     if (s_open || combo)
         r[2] &= (unsigned char)~0x30;
 
@@ -398,8 +398,8 @@ void clx_menu_hook(unsigned char *r, unsigned host)
      * ended the boot movie. A movie plays while its file was read in the
      * last 6 s (it streams about 1 MB every 2-3 s; Conker never closes it)
      * and it was not skipped. The first press only asks (held back until
-     * released); the next one within 3 s goes through. */
-    if (!s_open) {
+     * released); the next one within 3 s goes through. Pad 1 only. */
+    if (dev == 0 && !s_open) {
         static unsigned asked_at, id_seen, reads_seen, read_at, skipped_id;
         static int asked, holding;
         unsigned reads, id = xbox_movie_state(&reads);
@@ -457,7 +457,7 @@ void clx_menu_hook(unsigned char *r, unsigned host)
             s_prompt_on = 0;
             paint();
             painted_at = now;
-            printf("[menu] open\n");
+            printf("[menu] open (pad %d)\n", dev + 1);
         } else {
             close_menu();
         }
@@ -465,10 +465,10 @@ void clx_menu_hook(unsigned char *r, unsigned host)
         const Item *it;
         /* Directions repeat while held: first after 350 ms, then every 120 ms. */
         if (edge & 0x0F) {
-            rep_at = now + 350;
-        } else if ((b & 0x0F) && (int)(now - rep_at) >= 0) {
+            rep_at[dev] = now + 350;
+        } else if ((b & 0x0F) && (int)(now - rep_at[dev]) >= 0) {
             edge |= b & 0x0F;
-            rep_at = now + 120;
+            rep_at[dev] = now + 120;
         }
         if (edge & 0x01) s_sel = (s_sel + NITEMS - 1) % NITEMS;
         if (edge & 0x02) s_sel = (s_sel + 1) % NITEMS;

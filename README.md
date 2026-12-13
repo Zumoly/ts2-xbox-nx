@@ -18,9 +18,10 @@ Tested on a real Switch (handheld):
 | Boot, intro, main menu, profiles, saves | works |
 | Arcade, story mode | plays |
 | Right stick, vertical aim | works; up looks up (INVERT CAMERA UP/DOWN in the port menu reverses it) |
-| Gyro aim | works on hardware; L or R3 turns it on and off. Build 08 turns the view directly (untested on hardware yet) |
-| Controller slot | build 08 puts the pad on player 1 (it was player 3; untested on hardware yet) |
-| Cheats | hold **−**: GOD MODE, INFINITE AMMO, REFILL HEALTH (build 09, untested on hardware yet) |
+| Gyro aim | works on hardware; L or R3 on the same controller turns it on and off. Each player aims with their own controller's gyro (build 13, untested on hardware yet) |
+| Controllers | up to four: the console in handheld, Joy-Con pairs, Pro Controllers. Any controller opens the port menu and the cheat list |
+| Four-player split screen | each view stays in its quarter (build 13: the NV2A window clip is applied; before, the last player's sky covered the other views). Checked in a PC test build, untested on hardware yet |
+| Cheats | hold **−** in a level: GOD MODE, INFINITE AMMO, REFILL HEALTH (player 1; works on hardware). `CLX_CHEATS=0` in `clx_env.txt` turns the list off |
 | Rumble | off for now |
 | Network multiplayer | no |
 
@@ -62,11 +63,13 @@ been re-run end to end for TS2 from a fresh clone. Reports are welcome.
 
 ## Controls
 
+- **Players**: each controller is a player in the order it connects, up to four. The
+  console's attached Joy-Cons count as one.
 - **− and + together**: opens the port menu, at any time in game. It has the render scale,
   aspect, FXAA, FPS counter, volume, vertical aim inversion, and gyro on/off, sensitivity
   and axis flips. While the menu is open the game gets no input. **−** or **B** closes it
   and saves `clx_options.txt`.
-- **L or R3**: turns gyro aim on or off (GYRO AIM must be on in the port menu).
+- **L or R3**: turns gyro aim on or off for that controller's player (GYRO AIM must be on in the port menu).
 - **Hold −** (in a level): the cheat list. `CLX_CHEATS=0` in `clx_env.txt` turns it off.
 - The game's own controls are unchanged from the Xbox version.
 

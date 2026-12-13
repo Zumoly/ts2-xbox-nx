@@ -65,19 +65,21 @@ void clx_prompt(const char *text, unsigned ms);
 int clx_prompt_is_on(void);
 
 /* Gyro aim (clx_gyro.c): degrees to turn the aim right and up in a frame of
- * dt seconds; 0 = nothing to add, 2 = it logged this frame. inverted = the
+ * dt seconds, from the motion of pad port (0..3); 0 = nothing to add, 2 = it logged this frame. inverted = the
  * vertical aim is inverted now (stick up looks down; the gyro goes with it). */
-int clx_gyro_aim(float dt, int inverted, float *right, float *up);
+int clx_gyro_aim(unsigned port, float dt, int inverted, float *right, float *up);
 
-/* The in-game menu (clx_menu.c), called from clx_pad_hook. */
-void clx_menu_hook(unsigned char *report, unsigned host_buttons);
+/* The in-game menu (clx_menu.c), called from clx_pad_hook for every pad
+ * (dev 0..CLX_PADS-1): any of them opens and drives it. */
+#define CLX_PADS 4                      /* USB_GAMEPADS */
+void clx_menu_hook(int dev, unsigned char *report, unsigned host_buttons);
 int clx_menu_is_open(void);
 /* clx_cheats.c: hold BACK for the cheats list; 1 when it used the report. */
-int clx_cheats_hook(unsigned char *report, unsigned host_buttons);
+int clx_cheats_hook(int dev, unsigned char *report, unsigned host_buttons);
 int clx_cheats_is_open(void);
 
 /* usb_gamepad_hook (clx_rumble.c): the damage rumble, then the menu where
  * there is one. */
-void clx_pad_hook(unsigned char *report, unsigned host_buttons);
+void clx_pad_hook(int dev, unsigned char *report, unsigned host_buttons);
 
 #endif
