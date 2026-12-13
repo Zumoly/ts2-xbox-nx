@@ -467,13 +467,6 @@ static int game_main(void)
     setenv("RECOMP_VBLANK", "1", 0);
     setenv("RECOMP_AC97_READY", "plain", 0);
     setenv("RECOMP_USB", "1", 0);       /* the pad is on the MCPX's OHCI */
-    /* TS2 build 08: with 2 root ports, pad 1 on port 1 was XAPI's player 3
-     * (HW 12-09: "always the 3rd controller"). The Xbox wires its front
-     * ports 1-4 to root ports 3, 4, 1, 2 (xemu does the same): 4 ports, pad 1
-     * on root port 3 (index 2), pad 2 on root port 4. */
-    setenv("RECOMP_USB_NDP", "4", 0);
-    setenv("RECOMP_USB_PORT", "2", 0);
-    setenv("RECOMP_USB_PORT2", "3", 0);
     setenv("RECOMP_PB_EXEC", "1", 0);   /* the title draws through NV2A */
     /* RECOMP_DEFER_FILE_APC=1 (kernel_bridge.c) was tried for the first
      * mission's endless loading screen (11-19): no difference, so left off. */

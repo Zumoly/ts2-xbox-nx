@@ -315,12 +315,12 @@ static uint8_t synthetic_buttons(void)
  * Buttons, joined with '+': up down left right start back lthumb rthumb
  * (digital), a b x y black white lt rt (analog, pressed fully) and lsl lsr
  * lsu lsd (left stick fully left/right/up/down), rsl rsr rsu rsd (right stick).
- * Up to 64 steps. RECOMP_PAD2_SCRIPT drives the second pad the same way
- * (and keeps it plugged in), with times from the first pad's first read. */
+ * Up to 64 steps. RECOMP_PAD2_SCRIPT .. RECOMP_PAD4_SCRIPT drive the other pads the
+ * same way (and keep them plugged in), with times from the first pad's first read. */
 #define PAD_SCRIPT_MAX 64
 typedef struct { unsigned at, hold; uint8_t digital; uint8_t analog; uint8_t stick; } PadStep;
 static PadStep s_script_steps[USB_GAMEPADS][PAD_SCRIPT_MAX];
-static int s_script_count[USB_GAMEPADS] = { -1, -1 };
+static int s_script_count[USB_GAMEPADS] = { -1, -1, -1, -1 };
 static unsigned long s_script_t0;
 
 static void pad_script_parse(int dev)
@@ -337,7 +337,10 @@ static void pad_script_parse(int dev)
         { "lsl", 0, 0, 1 }, { "lsr", 0, 0, 2 }, { "lsu", 0, 0, 4 }, { "lsd", 0, 0, 8 },
         { "rsl", 0, 0, 16 }, { "rsr", 0, 0, 32 }, { "rsu", 0, 0, 64 }, { "rsd", 0, 0, 128 },
     };
-    const char *spec = getenv(dev ? "RECOMP_PAD2_SCRIPT" : "RECOMP_PAD_SCRIPT");
+    static const char *const vars[USB_GAMEPADS] = {
+        "RECOMP_PAD_SCRIPT", "RECOMP_PAD2_SCRIPT", "RECOMP_PAD3_SCRIPT", "RECOMP_PAD4_SCRIPT",
+    };
+    const char *spec = getenv(vars[dev]);
     const char *p = spec;
 
     n = 0;
@@ -466,6 +469,17 @@ static void pad_script(int dev, uint8_t *out)
     int i;
 
     now = (unsigned long)GetTickCount();
+    {   /* RECOMP_PAD_FRAMES=1 (harness): frames presented x 33 ms, the same
+         * clock as pad 1's script in xinput_device.c. */
+        extern unsigned g_recomp_present_frames __attribute__((weak));
+        static int fr = -1;
+        if (fr < 0) fr = getenv("RECOMP_PAD_FRAMES") != NULL && &g_recomp_present_frames;
+        if (fr) {
+            now = 1u + g_recomp_present_frames * 100u / 3u;
+            if (!s_script_t0)
+                s_script_t0 = 1;        /* times from boot, as pad 1's */
+        }
+    }
     if (!s_script_t0) {
         if (dev)
             return;                     /* the clock starts with pad 1 */
@@ -525,9 +539,9 @@ int usb_gamepad_connected(int dev)
 static unsigned long s_pulse_end[USB_GAMEPADS];
 static void rumble_send(int dev);
 
-/* A port's overlay menu (usb_gamepad.h): sees every report of pad 1 before
+/* A port's overlay menu (usb_gamepad.h): sees every report of every pad before
  * the title and may change it. */
-void (*usb_gamepad_hook)(uint8_t *report, unsigned host_buttons);
+void (*usb_gamepad_hook)(int dev, uint8_t *report, unsigned host_buttons);
 void (*usb_gamepad_mouse_hook)(uint8_t *report);
 
 static int gamepad_report_locked(int dev, uint8_t *out, int max)
@@ -618,8 +632,8 @@ static int gamepad_report_locked(int dev, uint8_t *out, int max)
     out[19] = (uint8_t)((g->sThumbRY >> 8) & 0xFF);
     pad_script(dev, out);
 done:
-    if (dev == 0 && usb_gamepad_hook)
-        usb_gamepad_hook(out, host);
+    if (usb_gamepad_hook)
+        usb_gamepad_hook(dev, out, host);
     if (s_pulse_end[dev])
         rumble_send(dev);           /* a usb_gamepad_pulse ends */
     if (dev == 0 && usb_gamepad_mouse_hook)
@@ -655,8 +669,8 @@ static uint16_t s_pulse_l[USB_GAMEPADS], s_pulse_r[USB_GAMEPADS];
 static void rumble_send(int dev)
 {
     static int trace = -1;
-    static uint16_t last_l[USB_GAMEPADS] = { 0xFFFF, 0xFFFF };
-    static uint16_t last_r[USB_GAMEPADS] = { 0xFFFF, 0xFFFF };
+    static uint16_t last_l[USB_GAMEPADS] = { 0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF };
+    static uint16_t last_r[USB_GAMEPADS] = { 0xFFFF, 0xFFFF, 0xFFFF, 0xFFFF };
     XBOX_VIBRATION vib;
 
     if (s_pulse_end[dev] && (long)(GetTickCount() - s_pulse_end[dev]) >= 0)

@@ -85,14 +85,20 @@ int xbox_nx_pad_motion(unsigned port, float rate[3], float accel[3]);
 /* Degrees to turn the aim right and up in this frame of dt seconds; 0 when
  * the gyro has nothing to add. inverted = the vertical aim is inverted now
  * (stick up looks down): then the far edge up looks down too. */
-int clx_gyro_aim(float dt, int inverted, float *right, float *up)
+int clx_gyro_aim(unsigned port, float dt, int inverted, float *right, float *up)
 {
 #if defined(__SWITCH__)
-    static float g[3], dead = -1.0f;
-    static int lines;
+    /* Per pad (each player aims with their own): gravity, quiet count. */
+    static float gs[CLX_PADS][3], dead = -1.0f;
+    static int lines, silents[CLX_PADS], seen[CLX_PADS];
     static float since;
-    float w[3], a[3], part[2];
+    float w[3], a[3], part[2], *g;
+    int *silent;
 
+    if (port >= CLX_PADS)
+        return 0;
+    g = gs[port];
+    silent = &silents[port];
     if (!g_clx.gyro_aim || clx_menu_is_open() || !(dt > 0.0f))
         return 0;
     if (dt > 0.1f)
@@ -107,8 +113,19 @@ int clx_gyro_aim(float dt, int inverted, float *right, float *up)
                 g_clx.gyro_invert_x ? ", x reversed" : "",
                 g_clx.gyro_invert_y ? ", y reversed" : "");
     }
-    if (!xbox_nx_pad_motion(0, w, a))
+    if (!seen[port]) {
+        seen[port] = 1;
+        fprintf(stderr, "[gyro] reads pad %u\n", port + 1);
+    }
+    if (!xbox_nx_pad_motion(port, w, a)) {
+        if (*silent >= 0 && ++*silent == 120) {
+            fprintf(stderr, "[gyro] pad %u sends no motion\n", port + 1);
+            *silent = -1;
+        }
         return 0;
+    }
+    if (*silent > 0)
+        *silent = 0;
     gyro_map(w, a, dt, (float)g_clx.gyro_sens / 100.0f, (float)g_clx.gyro_roll / 100.0f,
              dead, g, right, up, part);
     if (g_clx.gyro_invert_x) *right = -*right;
@@ -131,7 +148,7 @@ int clx_gyro_aim(float dt, int inverted, float *right, float *up)
     }
     return 1;
 #else
-    (void)dt; (void)inverted; (void)right; (void)up;
+    (void)port; (void)dt; (void)inverted; (void)right; (void)up;
     (void)gyro_map;
     return 0;
 #endif
